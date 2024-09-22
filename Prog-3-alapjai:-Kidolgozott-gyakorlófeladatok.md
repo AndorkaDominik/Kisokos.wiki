@@ -358,7 +358,7 @@ public class DecimalToBaseConverter {
         return result;
     }
 }
-
+```
 <br /><br />
 
 # 2. labor
