@@ -200,7 +200,7 @@ public class FriendlyNumbersInRange {
 
 ```
 <br /><br />
-## 4. feladat
+## 5. feladat
 > Írjon Java alkalmazást, amely a szabványos bementről olvas egy stringet és egy egész számot (n), és kiírja a stringben ábrázolt szám decimális értékét, ha a számrendszer alapja n. Pl: "123" és 8 esetén a kimenet 83; "1110" és 2 esetén a kimenet 14; "f3" és 16 esetén a kimenet 243.
 
 ```java
@@ -231,7 +231,7 @@ public class BaseToDecimalConverter {
 
 ```
 <br /><br />
-## 5. feladat
+## 6. feladat
 > Írjon Java alkalmazást, amely sorokat olvas a szabványos bemenetről amíg üres sort nem kap, és kiírja a sorokat a szóközök nélkül.
 
 ```java
@@ -266,7 +266,7 @@ public class RemoveSpaces {
 
 ```
 <br /><br />
-## 6. feladat
+## 7. feladat
 > Írjon Java alkalmazást, amely a szabványos bemenetről beolvas két egész számot (x és n), és kiírja x értékét az n alapú számrendszerben. Tipp: Javaban érvényes a char+String és a String+char művelet, ami Stringet ad vissza. 
 
 ```java
