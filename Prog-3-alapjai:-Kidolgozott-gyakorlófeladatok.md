@@ -1372,4 +1372,72 @@ public class Friday13App {
 }
 
 ```
+### 6. feladat
+>  Írjon Java metódust, amely egy LocalTime-ra visszaadja stringként, hogy szövegesen mennyi az idő. Pl 19:12 bemenő paraméterre visszaadja, hogy "3 perc múlva negyed nyolc".
+```java
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 
+public class TimeDescription {
+
+    public static String describeTime(LocalTime time) {
+        // Kerek órák és negyedek
+        LocalTime nextHour = time.withMinute(0).plusHours(1);
+        LocalTime nextQuarter = time.withMinute(15).withSecond(0).withNano(0);
+        
+        // Időeltérések
+        long minutesToNextHour = ChronoUnit.MINUTES.between(time, nextHour);
+        long minutesToNextQuarter = ChronoUnit.MINUTES.between(time, nextQuarter);
+        
+        // Kerek órák szöveges megjelenítése
+        String hourString = getHourString(nextHour.getHour());
+        String nextTimeDescription;
+
+        if (minutesToNextQuarter <= minutesToNextHour) {
+            if (minutesToNextQuarter == 1) {
+                nextTimeDescription = "1 perc múlva negyed " + hourString;
+            } else {
+                nextTimeDescription = minutesToNextQuarter + " perc múlva negyed " + hourString;
+            }
+        } else {
+            if (minutesToNextHour == 1) {
+                nextTimeDescription = "1 perc múlva " + hourString;
+            } else {
+                nextTimeDescription = minutesToNextHour + " perc múlva " + hourString;
+            }
+        }
+
+        return nextTimeDescription;
+    }
+
+    private static String getHourString(int hour) {
+        switch (hour % 12) {
+            case 0: return "tizenkettő";
+            case 1: return "egy";
+            case 2: return "kettő";
+            case 3: return "három";
+            case 4: return "négy";
+            case 5: return "öt";
+            case 6: return "hat";
+            case 7: return "hét";
+            case 8: return "nyolc";
+            case 9: return "kilenc";
+            case 10: return "tíz";
+            case 11: return "tizenegy";
+            default: return "";
+        }
+    }
+
+    public static void main(String[] args) {
+        LocalTime time = LocalTime.of(19, 12); // Példa bemeneti idő
+        String result = describeTime(time);
+        System.out.println(result); // Kimenet: "3 perc múlva negyed nyolc"
+    }
+}
+```
+
+### 7. feladat
+>  A laboron megismert kaszinós példát bővítse klónozással: lehessen a játékosokat klónozni! Asztalt is klónozhassunk, ekkor az asztalnál ülő játékosoknak is a klónjai álljanak elő! A játékosok klónozás esetén a nevük után kapjanak egy C karaktert.
+```java
+Labor feladat kiegészítés még nincs meg
+```
