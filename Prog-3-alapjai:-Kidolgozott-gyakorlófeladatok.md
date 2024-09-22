@@ -267,6 +267,41 @@ public class RemoveSpaces {
 ```
 <br /><br />
 ## 7. feladat
+>  Írjon Java alkalmazást, amely sorokat olvas a szabványos bemenetről amíg üres sort nem kap, és kiírja a sorokat a szóközök nélkül.
+
+```java
+import java.util.Scanner;
+
+public class RemoveSpacesFromLines {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Adjon meg sorokat (Enter-rel üres sor a befejezéshez):");
+
+        while (true) {
+            // Sor beolvasása
+            String line = scanner.nextLine();
+
+            // Üres sor esetén kilép a ciklusból
+            if (line.isEmpty()) {
+                break;
+            }
+
+            // Szóközök eltávolítása
+            String lineWithoutSpaces = line.replace(" ", "");
+
+            // Sor kiírása szóközök nélkül
+            System.out.println(lineWithoutSpaces);
+        }
+
+        scanner.close();
+    }
+}
+
+```
+<br /><br />
+## 8. feladat
 > Írjon Java alkalmazást, amely a szabványos bemenetről beolvas két egész számot (x és n), és kiírja x értékét az n alapú számrendszerben. Tipp: Javaban érvényes a char+String és a String+char művelet, ami Stringet ad vissza. 
 
 ```java
@@ -323,17 +358,6 @@ public class DecimalToBaseConverter {
         return result;
     }
 }
-
-```
-
-> üres
-
-```java
-
-```
-
-
-
 
 <br /><br />
 
