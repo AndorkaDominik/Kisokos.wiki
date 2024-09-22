@@ -1,4 +1,4 @@
-## Feladat
+# 1. labor
 > Írjon Java alkalmazást, ami a szabványos bemenetről beolvasott egész számról eldönti, hogy a szám tökéletes szám-e! A tökéletes számok olyan számok, amelyeknek a valódi osztóinak összege azonos a számmal. Pl. 6 osztói 1,2,3 és 6 = 1+2+3; 28 osztói 1,2,4,7,14 és 28=1+2+4+7+14; 10 osztói 1,2,5 és 10 != 1+2+5. Tehát 6 és 28 tökéletesek, 10 nem az.
 
 ```java 
