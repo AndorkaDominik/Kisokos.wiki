@@ -709,8 +709,9 @@ public class GPSCoordinates {
 
 
 # 2. labor
+## Simple tasks
 <br /><br />
-## 1. feladat
+### 1. feladat
 > Írjon programot, amely az alábbi fájlt (neptun.txt) bementként megkapva kiírja a neptunkódokat (a zárójelben levő 6 karakteres stringeket). <br />
 > <br />
 > ----8<-----8<-----<br />
@@ -742,6 +743,199 @@ public class NeptunCodeExtractor {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+}
+
+```
+
+<br /><br />
+### 2. feladat
+>Írjon verem-számológépet! A program soronként olvas egy-egy stringet. Ha a string egy szám (számjeggyel vagy - jellel kezdődik), akkor számmá alakítva egy verem tetejére teszi. Ha utasítás, akkor végrehajtja az utasítást a verem tetején levő értékekkel, amiket levesz a veremről. Az esetleges eredményt a verem tetejére helyezi. 
+A verem megvalósításához használjon 100 elemű double tömböt!
+Az elfogadott utasítások: 
+  - add: összeadja a verem tetején levő két számot, az eredményt a veremre teszi
+  - sub: kivonja egymásból a verem tetején levő két számot (a fölsőt az alatta levőből), az eredményt a veremre teszi
+  - mult: összeszorozza a verem tetején levő két számot, az eredményt a veremre teszi
+  - div: elosztja a verem tetején levő két számot egymással (a fölsőt az alatta levővel), az eredményt a veremre teszi
+  - top: kiírja a verem tetején levő számot, de nem törli a veremről
+  - pop: törli a verem tetején levő számot
+  - dup: a verem tetején levő számot leveszi a veremről és kétszer teszi vissza
+  - list: a verem tartalmát kilistázza
+  - exit: kilép a programból.
+Például egy üres verem esetén az alábbi utasítások hatására a tartalom így alakul:
+> 1 --> 1
+> 2 --> 1,2
+> 3 --> 1,2,3
+> 4 --> 1,2,3,4
+> 5 --> 1,2,3,4,5
+> add  -->  1,2,3,9
+> div   -->  1,2,3
+> dup --> 1,2,3,3
+> mult --> 1,2,9
+> mult --> 1,18
+> sub --> 17
+> 3 --> 17,3
+> sub --> -14
+
+```java
+import java.util.Scanner;
+
+public class StackCalculator {
+    private static double[] stack = new double[100];
+    private static int top = -1; // Verem mutató (üres állapotban -1)
+
+    // Szám a verem tetejére helyezése
+    private static void push(double value) {
+        if (top < 99) {
+            stack[++top] = value;
+        } else {
+            System.out.println("Hiba: A verem tele van.");
+        }
+    }
+
+    // Szám kivétele a verem tetejéről
+    private static double pop() {
+        if (top >= 0) {
+            return stack[top--];
+        } else {
+            System.out.println("Hiba: A verem üres.");
+            return Double.NaN; // Hibás érték
+        }
+    }
+
+    // Verem tetején lévő szám lekérése (anélkül, hogy kivennénk)
+    private static double peek() {
+        if (top >= 0) {
+            return stack[top];
+        } else {
+            System.out.println("Hiba: A verem üres.");
+            return Double.NaN; // Hibás érték
+        }
+    }
+
+    // Verem tartalmának kilistázása
+    private static void list() {
+        if (top >= 0) {
+            System.out.print("Verem tartalma: ");
+            for (int i = 0; i <= top; i++) {
+                System.out.print(stack[i] + " ");
+            }
+            System.out.println();
+        } else {
+            System.out.println("A verem üres.");
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Verem-számológép indult. Írj be utasításokat:");
+
+        while (true) {
+            String input = scanner.nextLine().trim();
+
+            // Exit utasítás kezelése
+            if (input.equalsIgnoreCase("exit")) {
+                System.out.println("Kilépés.");
+                break;
+            }
+
+            // Szám kezelése
+            try {
+                double number = Double.parseDouble(input);
+                push(number);
+                list();
+            } catch (NumberFormatException e) {
+                // Műveletek kezelése
+                switch (input) {
+                    case "add": {
+                        if (top >= 1) {
+                            double a = pop();
+                            double b = pop();
+                            push(a + b);
+                            list();
+                        } else {
+                            System.out.println("Hiba: Nincs elég szám a művelethez.");
+                        }
+                        break;
+                    }
+                    case "sub": {
+                        if (top >= 1) {
+                            double a = pop();
+                            double b = pop();
+                            push(b - a);
+                            list();
+                        } else {
+                            System.out.println("Hiba: Nincs elég szám a művelethez.");
+                        }
+                        break;
+                    }
+                    case "mult": {
+                        if (top >= 1) {
+                            double a = pop();
+                            double b = pop();
+                            push(a * b);
+                            list();
+                        } else {
+                            System.out.println("Hiba: Nincs elég szám a művelethez.");
+                        }
+                        break;
+                    }
+                    case "div": {
+                        if (top >= 1) {
+                            double a = pop();
+                            double b = pop();
+                            if (a != 0) {
+                                push(b / a);
+                                list();
+                            } else {
+                                System.out.println("Hiba: Nullával való osztás.");
+                                push(b);
+                                push(a); // Visszatesszük a számokat, ha nem sikerült az osztás
+                            }
+                        } else {
+                            System.out.println("Hiba: Nincs elég szám a művelethez.");
+                        }
+                        break;
+                    }
+                    case "top": {
+                        if (top >= 0) {
+                            System.out.println("Verem tetején: " + peek());
+                        } else {
+                            System.out.println("A verem üres.");
+                        }
+                        break;
+                    }
+                    case "pop": {
+                        if (top >= 0) {
+                            pop();
+                            list();
+                        } else {
+                            System.out.println("A verem üres.");
+                        }
+                        break;
+                    }
+                    case "dup": {
+                        if (top >= 0) {
+                            double value = pop();
+                            push(value);
+                            push(value);
+                            list();
+                        } else {
+                            System.out.println("A verem üres.");
+                        }
+                        break;
+                    }
+                    case "list": {
+                        list();
+                        break;
+                    }
+                    default:
+                        System.out.println("Ismeretlen parancs: " + input);
+                }
+            }
+        }
+
+        scanner.close();
     }
 }
 
