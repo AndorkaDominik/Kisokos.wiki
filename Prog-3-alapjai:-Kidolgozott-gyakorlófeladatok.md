@@ -1,4 +1,5 @@
 # 1. labor
+## 1. feladat
 > Írjon Java alkalmazást, ami a szabványos bemenetről beolvasott egész számról eldönti, hogy a szám tökéletes szám-e! A tökéletes számok olyan számok, amelyeknek a valódi osztóinak összege azonos a számmal. Pl. 6 osztói 1,2,3 és 6 = 1+2+3; 28 osztói 1,2,4,7,14 és 28=1+2+4+7+14; 10 osztói 1,2,5 és 10 != 1+2+5. Tehát 6 és 28 tökéletesek, 10 nem az.
 
 ```java 
@@ -45,6 +46,7 @@ public class PerfectNumberChecker {
 
 ```
 <br /><br />
+## 2. feladat
 > Írjon Java alkalmazást, ami a szabványos bemenetről beolvas egy egész számot (n), és kiírja 1 és n között az összes tökéletes számot!
 
 ```java 
@@ -91,6 +93,7 @@ public class PerfectNumbersInRange {
 
 ```
 <br /><br />
+## 3. feladat
 > Írjon Java alkalmazást, ami a szabványos bemenetről beolvasott két db. egész számról eldönti, hogy a számok barátságos számok-e! Két szám akkor barátságos, ha a valódi osztóik összege a másik számmal egyenlő. Pl: 220 és 284 barátságosak, mert 220 osztói 1, 2, 4, 5, 10, 11, 20, 22, 44, 55 és 110 (összeg 284); 284 osztói 1, 2, 4, 71 és 142 (összeg 220).
 
 ```java 
@@ -143,6 +146,7 @@ public class FriendlyNumbers {
 }
 ```
 <br /><br />
+## 4. feladat
 >  Írjon Java alkalmazást, ami a szabványos bemenetről beolvas egy egész számot (n), és kiírja 1 és n között az összes barátságos számpárt!
 
 ```java
@@ -196,6 +200,7 @@ public class FriendlyNumbersInRange {
 
 ```
 <br /><br />
+## 4. feladat
 > Írjon Java alkalmazást, amely a szabványos bementről olvas egy stringet és egy egész számot (n), és kiírja a stringben ábrázolt szám decimális értékét, ha a számrendszer alapja n. Pl: "123" és 8 esetén a kimenet 83; "1110" és 2 esetén a kimenet 14; "f3" és 16 esetén a kimenet 243.
 
 ```java
@@ -226,6 +231,7 @@ public class BaseToDecimalConverter {
 
 ```
 <br /><br />
+## 5. feladat
 > Írjon Java alkalmazást, amely sorokat olvas a szabványos bemenetről amíg üres sort nem kap, és kiírja a sorokat a szóközök nélkül.
 
 ```java
@@ -260,6 +266,7 @@ public class RemoveSpaces {
 
 ```
 <br /><br />
+## 6. feladat
 > Írjon Java alkalmazást, amely a szabványos bemenetről beolvas két egész számot (x és n), és kiírja x értékét az n alapú számrendszerben. Tipp: Javaban érvényes a char+String és a String+char művelet, ami Stringet ad vissza. 
 
 ```java
@@ -332,7 +339,7 @@ public class DecimalToBaseConverter {
 
 # 2. labor
 <br /><br />
-
+## 1. feladat
 > Írjon programot, amely az alábbi fájlt (neptun.txt) bementként megkapva kiírja a neptunkódokat (a zárójelben levő 6 karakteres stringeket). <br />
 > <br />
 > ----8<-----8<-----<br />
