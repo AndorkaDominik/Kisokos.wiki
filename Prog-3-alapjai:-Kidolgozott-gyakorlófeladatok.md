@@ -1112,3 +1112,264 @@ public class StackCalculatorWithCollection {
 }
 
 ```
+
+# 4. labor
+## Simple tasks
+<br /><br />
+### 1. feladat
+>  Írjon metódust, ami egy stringet kap paraméterül, és visszaadja a string egy olyan változatát, amiben nincsenek szóközök. Használjon StringBuffer-t!
+```java
+public class RemoveSpaces {
+
+    public static String removeSpaces(String input) {
+        // Létrehozunk egy üres StringBuffer-t, ami a szóköz nélküli karaktereket fogja tartalmazni
+        StringBuffer result = new StringBuffer();
+
+        // Végigmegyünk az input karakterein
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            // Ha a karakter nem szóköz, hozzáadjuk a StringBuffer-hez
+            if (c != ' ') {
+                result.append(c);
+            }
+        }
+
+        // Visszatérünk a szóközök nélküli stringgel
+        return result.toString();
+    }
+
+    public static void main(String[] args) {
+        // Teszteljük a metódust
+        String input = "Ez egy példa string";
+        String output = removeSpaces(input);
+        System.out.println("Eredeti: \"" + input + "\"");
+        System.out.println("Szóközök nélkül: \"" + output + "\"");
+    }
+}
+```
+### 2. feladat
+>  Készítsen Java alkalmazást, ami a paraméterlistán megadott év és hónap naptári alakját írja ki: hetekre bontva megjelenik az adott hónap. Tegye lehetővé, hogy ha a hónapot nem adjuk meg, akkor az adott év összes hónapja íródjon ki! Használja a LocalDate osztályt, használja a GregorianCalendar osztályt.
+```java
+import java.time.LocalDate;
+import java.time.format.TextStyle;
+import java.util.GregorianCalendar;
+import java.util.Locale;
+
+public class CalendarApp {
+
+    // Metódus az adott hónap naptárának kiírásához
+    public static void printMonthCalendar(int year, int month) {
+        // Az adott hónap első napja
+        LocalDate firstDayOfMonth = LocalDate.of(year, month, 1);
+
+        // A hónap neve
+        String monthName = firstDayOfMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        System.out.println("\n" + monthName + " " + year);
+        System.out.println("Mon Tue Wed Thu Fri Sat Sun");
+
+        // A hónap napjainak száma
+        int daysInMonth = firstDayOfMonth.lengthOfMonth();
+
+        // Az első nap, mint hét napja (1: hétfő, 7: vasárnap)
+        GregorianCalendar cal = new GregorianCalendar(year, month - 1, 1);
+        int dayOfWeek = cal.get(GregorianCalendar.DAY_OF_WEEK);
+        int startDay = (dayOfWeek == GregorianCalendar.SUNDAY) ? 7 : dayOfWeek - 1;
+
+        // Üres helyek az első héten
+        for (int i = 1; i < startDay; i++) {
+            System.out.print("    ");
+        }
+
+        // A hónap napjainak kiírása
+        for (int day = 1; day <= daysInMonth; day++) {
+            System.out.printf("%3d ", day);
+
+            // Új sor, ha vége a hétnek
+            if ((startDay + day - 1) % 7 == 0) {
+                System.out.println();
+            }
+        }
+        System.out.println();
+    }
+
+    // Metódus az adott év naptárának kiírásához
+    public static void printYearCalendar(int year) {
+        for (int month = 1; month <= 12; month++) {
+            printMonthCalendar(year, month);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Ellenőrizzük a bemeneti paramétereket
+        if (args.length == 1) {
+            // Csak év van megadva, kiírjuk az év összes hónapját
+            int year = Integer.parseInt(args[0]);
+            printYearCalendar(year);
+        } else if (args.length == 2) {
+            // Év és hónap is meg van adva, csak az adott hónapot írjuk ki
+            int year = Integer.parseInt(args[0]);
+            int month = Integer.parseInt(args[1]);
+            printMonthCalendar(year, month);
+        } else {
+            // Ha nincs megfelelő bemenet, hibaüzenet
+            System.out.println("Használat: java CalendarApp <év> [hónap]");
+        }
+    }
+}
+```
+### 3. feladat
+>   Írjon alkalmazást, amely megadja, hogy az elkövetkező 10 évben mikor lesz péntek 13-a (lista). Használja a LocalDate osztályt.
+```java
+import java.time.LocalDate;
+import java.time.Month;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Friday13App {
+
+    // Metódus a következő 10 év péntek 13-áit kiszámításához
+    public static List<LocalDate> findNextTenYearsFriday13s() {
+        List<LocalDate> friday13s = new ArrayList<>();
+
+        // A mai dátumot kapjuk meg
+        LocalDate today = LocalDate.now();
+        int currentYear = today.getYear();
+
+        // Vizsgáljuk az elkövetkező 10 év minden hónapját
+        for (int year = currentYear; year < currentYear + 10; year++) {
+            for (Month month : Month.values()) {
+                // Létrehozzuk az adott hónap 13. napját
+                LocalDate thirteenth = LocalDate.of(year, month, 13);
+
+                // Ha az nap péntek, hozzáadjuk a listához
+                if (thirteenth.getDayOfWeek().getValue() == 5) {
+                    friday13s.add(thirteenth);
+                }
+            }
+        }
+        return friday13s;
+    }
+
+    public static void main(String[] args) {
+        // Péntek 13-ak listája
+        List<LocalDate> friday13s = findNextTenYearsFriday13s();
+
+        // Dátum formázás a kiíráshoz
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        // Eredmény kiírása
+        System.out.println("Az elkövetkező 10 év péntek 13-ai:");
+        for (LocalDate date : friday13s) {
+            System.out.println(date.format(formatter));
+        }
+    }
+}
+```
+
+### 4. feladat
+>   Írjon alkalmazást, amely megadja, hogy az elkövetkező 10 évben mikor lesz péntek 13-a (lista). Használja a GregorianCalendar osztályt.
+```java
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+
+public class Friday13App {
+
+    // Metódus a következő 10 év péntek 13-áit kiszámításához
+    public static void findNextTenYearsFriday13s() {
+        // Ma dátumát kapjuk meg
+        GregorianCalendar today = new GregorianCalendar();
+        int currentYear = today.get(Calendar.YEAR);
+
+        System.out.println("Az elkövetkező 10 év péntek 13-ai:");
+
+        // Az elkövetkező 10 év vizsgálata
+        for (int year = currentYear; year < currentYear + 10; year++) {
+            // Vizsgáljuk az adott év minden hónapját
+            for (int month = Calendar.JANUARY; month <= Calendar.DECEMBER; month++) {
+                // Létrehozzuk az adott hónap 13. napját
+                GregorianCalendar calendar = new GregorianCalendar(year, month, 13);
+
+                // Ellenőrizzük, hogy a nap péntekre esik-e
+                if (calendar.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+                    // Dátum kiírása
+                    System.out.printf("%tF%n", calendar.getTime());
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        // Meghívjuk a metódust, hogy kiírja a péntek 13-ákat
+        findNextTenYearsFriday13s();
+    }
+}
+
+```
+
+### 5. feladat
+>  A fenti megoldások (4,5) bármelyikét bővítse azzal, hogy a listát hónapok szerint rendezi: először a januári péntek 13-ák jelenjenek meg (évszám szerint növekvő sorrendben), aztán a februáriak, stb.
+```java
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.List;
+
+public class Friday13App {
+
+    // Péntek 13-ak tárolására szolgáló osztály
+    static class Friday13Date {
+        int year;
+        int month;
+
+        Friday13Date(int year, int month) {
+            this.year = year;
+            this.month = month;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("%d-%02d-13", year, month + 1); // formázott dátum
+        }
+    }
+
+    // Metódus a következő 10 év péntek 13-áit kiszámításához és rendezéséhez
+    public static List<Friday13Date> findNextTenYearsFriday13s() {
+        List<Friday13Date> friday13s = new ArrayList<>();
+        GregorianCalendar today = new GregorianCalendar();
+        int currentYear = today.get(Calendar.YEAR);
+
+        // Az elkövetkező 10 év vizsgálata
+        for (int year = currentYear; year < currentYear + 10; year++) {
+            for (int month = Calendar.JANUARY; month <= Calendar.DECEMBER; month++) {
+                GregorianCalendar calendar = new GregorianCalendar(year, month, 13);
+                if (calendar.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+                    friday13s.add(new Friday13Date(year, month));
+                }
+            }
+        }
+        return friday13s;
+    }
+
+    public static void main(String[] args) {
+        List<Friday13Date> friday13s = findNextTenYearsFriday13s();
+
+        // Rendezzük a hónapok szerint
+        friday13s.sort((date1, date2) -> {
+            if (date1.month != date2.month) {
+                return Integer.compare(date1.month, date2.month);
+            } else {
+                return Integer.compare(date1.year, date2.year);
+            }
+        });
+
+        // Eredmény kiírása
+        System.out.println("Az elkövetkező 10 év péntek 13-ai (hónap szerint rendezve):");
+        for (Friday13Date date : friday13s) {
+            System.out.println(date);
+        }
+    }
+}
+
+```
+
