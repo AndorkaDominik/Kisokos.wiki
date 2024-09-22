@@ -360,6 +360,352 @@ public class DecimalToBaseConverter {
 }
 ```
 <br /><br />
+## Objektumok
+### 1. feladat
+> Írjon polinomok reprezentálására alkalmas osztályt! A polinomnak van fokszáma (a legnagyobb nem nulla együtthatóhoz tartozó hatvány), és együtthatói. Valósítsa meg az adott X értékhez tartozó helyettesítő érték kiszámítását, polinomok összeadását és szorzását! 
+```java
+import java.util.Arrays;
+
+public class Polinom {
+    private int degree;           // Polinom fokszáma
+    private double[] coefficients; // Polinom együtthatói
+
+    // Konstruktor, amely megadott fokszámú polinomot hoz létre
+    public Polinom(int degree) {
+        this.degree = degree;
+        this.coefficients = new double[degree + 1];
+    }
+
+    // Konstruktor, amely egy tömbből hozza létre a polinomot
+    public Polinom(double[] coefficients) {
+        this.degree = coefficients.length - 1;
+        this.coefficients = Arrays.copyOf(coefficients, coefficients.length);
+    }
+
+    // Együtthatók beállítása
+    public void setCoefficient(int exponent, double value) {
+        if (exponent > degree || exponent < 0) {
+            throw new IllegalArgumentException("Érvénytelen hatvány.");
+        }
+        coefficients[exponent] = value;
+    }
+
+    // Polinom helyettesítési értékének kiszámítása adott X-re
+    public double evaluate(double x) {
+        double result = 0;
+        for (int i = 0; i <= degree; i++) {
+            result += coefficients[i] * Math.pow(x, i);
+        }
+        return result;
+    }
+
+    // Polinomok összeadása
+    public Polinom add(Polinom other) {
+        int maxDegree = Math.max(this.degree, other.degree);
+        Polinom result = new Polinom(maxDegree);
+
+        for (int i = 0; i <= maxDegree; i++) {
+            double thisCoef = (i <= this.degree) ? this.coefficients[i] : 0;
+            double otherCoef = (i <= other.degree) ? other.coefficients[i] : 0;
+            result.setCoefficient(i, thisCoef + otherCoef);
+        }
+
+        return result;
+    }
+
+    // Polinomok szorzása
+    public Polinom multiply(Polinom other) {
+        int resultDegree = this.degree + other.degree;
+        Polinom result = new Polinom(resultDegree);
+
+        for (int i = 0; i <= this.degree; i++) {
+            for (int j = 0; j <= other.degree; j++) {
+                result.coefficients[i + j] += this.coefficients[i] * other.coefficients[j];
+            }
+        }
+
+        return result;
+    }
+
+    // Polinom sztringként való megjelenítése
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = degree; i >= 0; i--) {
+            if (coefficients[i] != 0) {
+                if (sb.length() > 0 && coefficients[i] > 0) {
+                    sb.append(" + ");
+                } else if (coefficients[i] < 0) {
+                    sb.append(" - ");
+                }
+
+                double absCoef = Math.abs(coefficients[i]);
+                if (i == 0 || absCoef != 1) {
+                    sb.append(absCoef);
+                }
+                if (i > 0) {
+                    sb.append("x");
+                    if (i > 1) {
+                        sb.append("^").append(i);
+                    }
+                }
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : "0";
+    }
+
+    // Fokszám lekérdezése
+    public int getDegree() {
+        return degree;
+    }
+}
+
+```
+<br /><br />
+### 2. feladat
+> Írjon régi angol pénznemben kifejezett pénzösszeget tároló és kezelő osztályt! A régi angol pénzben az alap a penny volt, 12 penny egy shilling, 20 shilling egy font. (https://en.wikipedia.org/wiki/%C2%A3sd). Kiíratásnál a 3 font, 12 shilling, 5 penny így néz ki: "£3.12s.5d." Lehessen összeadni, kivonni, osztani (maradékosan), maradékot képezni, illetve borravalót számolni (szorzás olyan egésszel, ami százalékot képvisel).
+```java
+public class OldEnglishMoney {
+    private int pounds;  // Font
+    private int shillings; // Shilling
+    private int pennies;   // Penny
+
+    // Konstansok a számoláshoz
+    private static final int PENNIES_PER_SHILLING = 12;
+    private static final int SHILLINGS_PER_POUND = 20;
+
+    // Konstruktor
+    public OldEnglishMoney(int pounds, int shillings, int pennies) {
+        this.pounds = pounds;
+        this.shillings = shillings;
+        this.pennies = pennies;
+        normalize();
+    }
+
+    // Normál formátumra hozza a pénzösszeget (átváltja a penny-ket shilling-re, a shilling-eket font-ra)
+    private void normalize() {
+        if (pennies >= PENNIES_PER_SHILLING) {
+            shillings += pennies / PENNIES_PER_SHILLING;
+            pennies = pennies % PENNIES_PER_SHILLING;
+        }
+
+        if (shillings >= SHILLINGS_PER_POUND) {
+            pounds += shillings / SHILLINGS_PER_POUND;
+            shillings = shillings % SHILLINGS_PER_POUND;
+        }
+
+        if (pennies < 0 || shillings < 0 || pounds < 0) {
+            throw new IllegalArgumentException("Az összeg nem lehet negatív.");
+        }
+    }
+
+    // Összeadás
+    public OldEnglishMoney add(OldEnglishMoney other) {
+        int newPounds = this.pounds + other.pounds;
+        int newShillings = this.shillings + other.shillings;
+        int newPennies = this.pennies + other.pennies;
+        return new OldEnglishMoney(newPounds, newShillings, newPennies);
+    }
+
+    // Kivonás
+    public OldEnglishMoney subtract(OldEnglishMoney other) {
+        int totalPennies1 = toTotalPennies();
+        int totalPennies2 = other.toTotalPennies();
+        if (totalPennies1 < totalPennies2) {
+            throw new IllegalArgumentException("A kivonás eredménye nem lehet negatív.");
+        }
+        return fromTotalPennies(totalPennies1 - totalPennies2);
+    }
+
+    // Maradékos osztás
+    public OldEnglishMoney divide(int divisor) {
+        int totalPennies = toTotalPennies();
+        return fromTotalPennies(totalPennies / divisor);
+    }
+
+    // Maradék képzés
+    public OldEnglishMoney remainder(int divisor) {
+        int totalPennies = toTotalPennies();
+        return fromTotalPennies(totalPennies % divisor);
+    }
+
+    // Borravaló (szorzás százalékkal, amit egész számként adunk meg)
+    public OldEnglishMoney tip(int percentage) {
+        int totalPennies = toTotalPennies();
+        int tipAmount = totalPennies * percentage / 100;
+        return fromTotalPennies(totalPennies + tipAmount);
+    }
+
+    // Összes penny kiszámítása
+    private int toTotalPennies() {
+        return pounds * SHILLINGS_PER_POUND * PENNIES_PER_SHILLING + shillings * PENNIES_PER_SHILLING + pennies;
+    }
+
+    // Létrehozás teljes penny-ből
+    private static OldEnglishMoney fromTotalPennies(int totalPennies) {
+        int pounds = totalPennies / (SHILLINGS_PER_POUND * PENNIES_PER_SHILLING);
+        int remainingPennies = totalPennies % (SHILLINGS_PER_POUND * PENNIES_PER_SHILLING);
+        int shillings = remainingPennies / PENNIES_PER_SHILLING;
+        int pennies = remainingPennies % PENNIES_PER_SHILLING;
+        return new OldEnglishMoney(pounds, shillings, pennies);
+    }
+
+    // Formázott kiíratás: £pounds.shillingss.penniesd
+    @Override
+    public String toString() {
+        return "£" + pounds + "." + shillings + "s." + pennies + "d.";
+    }
+
+    // Tesztelés
+    public static void main(String[] args) {
+        // Pénzösszegek létrehozása
+        OldEnglishMoney money1 = new OldEnglishMoney(3, 12, 5); // £3.12s.5d.
+        OldEnglishMoney money2 = new OldEnglishMoney(1, 19, 11); // £1.19s.11d.
+
+        // Összeadás
+        OldEnglishMoney sum = money1.add(money2);
+        System.out.println("Összeadás: " + sum); // £5.12s.4d.
+
+        // Kivonás
+        OldEnglishMoney difference = money1.subtract(money2);
+        System.out.println("Kivonás: " + difference); // £1.12s.6d.
+
+        // Osztás
+        OldEnglishMoney division = money1.divide(2);
+        System.out.println("Osztás: " + division); // £1.16s.2d.
+
+        // Maradék képzés
+        OldEnglishMoney remainder = money1.remainder(2);
+        System.out.println("Maradék: " + remainder); // £0.0s.1d.
+
+        // Borravaló (10%)
+        OldEnglishMoney tip = money1.tip(10);
+        System.out.println("Borravaló (10%): " + tip); // £3.13s.7d.
+    }
+}
+
+```
+<br /><br />
+### 3. feladat
+> Írjon GPS koordinátákat nyilvántartó osztályt! Legyen setter-getter a koordinátákhoz, lehessen decimális (fokok tizedes formátumban, pl N17.345 E11.543) és fokalapú (fok, perc, másodperc, pl N17°32'12.43" W11°54'32.76") alakú String reprezentációt kérni, illetve ki lehessen számolni, hogy két GPS koordinátapár között mekkora távolság van. Ez utóbbihoz használhatjuk az alábbi függvényt:
+```java
+double dist1(double lat1, double lon1, double lat2, double lon2) { //fokok tizedesben
+            double R = 6371000; // meter
+            double phi1 = Math.toRadians(lat1);
+            double phi2 = Math.toRadians(lat2);
+            double dphi = phi2-phi1;
+            double dl = Math.toRadians(lon2-lon1);
+            double a = Math.sin(dphi/2) * Math.sin(dphi/2) +
+
+                    Math.cos(phi1) * Math.cos(phi2) *
+                    Math.sin(dl/2) * Math.sin(dl/2);
+            double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            double d = R * c;
+            return d;
+      } 
+```
+> megoldás
+```java
+public class GPSCoordinates {
+    private double latitude;  // Szélesség tizedes formátumban
+    private double longitude; // Hosszúság tizedes formátumban
+
+    // Konstruktor tizedes fokban megadott koordinátákhoz
+    public GPSCoordinates(double latitude, double longitude) {
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    // Setter a szélességhez
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    // Setter a hosszúsághoz
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
+    // Getter a szélességhez
+    public double getLatitude() {
+        return latitude;
+    }
+
+    // Getter a hosszúsághoz
+    public double getLongitude() {
+        return longitude;
+    }
+
+    // Tizedes fokban lévő koordináták formátuma
+    public String toDecimalString() {
+        String latDirection = latitude >= 0 ? "N" : "S";
+        String lonDirection = longitude >= 0 ? "E" : "W";
+        return String.format("%s%.6f %s%.6f", latDirection, Math.abs(latitude), lonDirection, Math.abs(longitude));
+    }
+
+    // Fok, perc, másodperc (DMS) formátumban lévő koordináták
+    public String toDMSString() {
+        String latDirection = latitude >= 0 ? "N" : "S";
+        String lonDirection = longitude >= 0 ? "E" : "W";
+
+        String latDMS = convertToDMS(latitude);
+        String lonDMS = convertToDMS(longitude);
+
+        return String.format("%s%s %s%s", latDirection, latDMS, lonDirection, lonDMS);
+    }
+
+    // Konvertálás fok, perc, másodperc formátumra (DMS)
+    private String convertToDMS(double decimalDegree) {
+        int degrees = (int) decimalDegree;
+        double fractional = Math.abs(decimalDegree - degrees);
+        double minutes = fractional * 60;
+        int wholeMinutes = (int) minutes;
+        double seconds = (minutes - wholeMinutes) * 60;
+        return String.format("%d°%d'%2.2f\"", Math.abs(degrees), wholeMinutes, seconds);
+    }
+
+    // Távolság számítása két GPS koordináta között (méterben)
+    public double distanceTo(GPSCoordinates other) {
+        return dist1(this.latitude, this.longitude, other.getLatitude(), other.getLongitude());
+    }
+
+    // A megadott földrajzi távolság függvény
+    private double dist1(double lat1, double lon1, double lat2, double lon2) {
+        double R = 6371000; // Föld sugara méterben
+        double phi1 = Math.toRadians(lat1);
+        double phi2 = Math.toRadians(lat2);
+        double dphi = phi2 - phi1;
+        double dl = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dphi / 2) * Math.sin(dphi / 2) +
+                Math.cos(phi1) * Math.cos(phi2) *
+                Math.sin(dl / 2) * Math.sin(dl / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double d = R * c;
+        return d;
+    }
+
+    // Tesztelés
+    public static void main(String[] args) {
+        // Koordináták létrehozása
+        GPSCoordinates coord1 = new GPSCoordinates(17.345, 11.543); // N17.345 E11.543
+        GPSCoordinates coord2 = new GPSCoordinates(14.123, 12.345); // N14.123 E12.345
+
+        // Tizedes formátumú kiíratás
+        System.out.println("Koordináta 1 (decimális): " + coord1.toDecimalString());
+        System.out.println("Koordináta 2 (decimális): " + coord2.toDecimalString());
+
+        // Fok-perc-másodperc (DMS) formátumú kiíratás
+        System.out.println("Koordináta 1 (DMS): " + coord1.toDMSString());
+        System.out.println("Koordináta 2 (DMS): " + coord2.toDMSString());
+
+        // Távolság számítása két koordináta között
+        double distance = coord1.distanceTo(coord2);
+        System.out.println("Távolság a két koordináta között: " + distance + " méter");
+    }
+}
+```
+
+
 
 # 2. labor
 <br /><br />
