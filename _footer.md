@@ -1,1 +1,1 @@
-**_```Mador + Chatgpt © 2024 no rights reserved.```_**
+Mador + Chatgpt © 2024 no rights reserved.
