@@ -79,11 +79,11 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ### 5. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 8 pont ai nélkül
 
-* **H** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
-* **H -> AI** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
-* **I** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
-* **I** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
-* **I** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
+* **`H`** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
+* **`H -> AI`** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+* **`I`** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
+* **`I`** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
+* **`I`** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
 
 **Magyarázat:**
 * A `lock` utasítás szálak közötti szinkronizációra szolgál ugyanazon a folyamaton belül, nem folyamatok között. Folyamatok közötti szinkronizációhoz más mechanizmusok szükségesek (pl. mutex).
