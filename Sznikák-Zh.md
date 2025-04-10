@@ -46,14 +46,14 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ---
 
-### 3. Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p)
+### 3. Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p) AI
 
 * ✅ **UserControl származtatás**
 * ☐ ReusableControl
 * ☐ Form
 * ☐ ColorTextbox
 * ☐ Control származtatás
-* ☐ **Textbox származtatás**
+* ✅ **Textbox származtatás**
 * ☐ Panel
 * ☐ ColorTextbox
 * ☐ Component származtatás
@@ -62,7 +62,7 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ***
 
-### 4. Mely fogalmak, nyelvi elemek hozhatók összefüggésbe költséges, nem felügyelt erőforrások életciklus menedzsmentjével kapcsolatban .NET környezetben? Jelölje meg a helyes válaszokat, akárhány helyes válasz lehet! (2p)
+### 4. Mely fogalmak, nyelvi elemek hozhatók összefüggésbe költséges, nem felügyelt erőforrások életciklus menedzsmentjével kapcsolatban .NET környezetben? Jelölje meg a helyes válaszokat, akárhány helyes válasz lehet! (2p) AI
 
 * ☐ delete
 * ✅ **IDisposable**
@@ -77,11 +77,11 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ***
 
-### 5. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p)
+### 5. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 8 pont ai nélkül
 
 * **H** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
-* **H** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
-* **H** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
+* **H -> AI** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+* **I** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
 * **I** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
 * **I** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
 
