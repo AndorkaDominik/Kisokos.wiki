@@ -499,3 +499,15 @@ public class Szalkezeles
 
 # 2022
 ## Teszt
+
+### Igaz-hamis
+1. **`I`** .Net környezet folyamat kilépésekor bevárja az összes előtér szálat.
+2. **`I`** Amikor egy AutoResetEvent objektum jelzett lesz, a rá várakozó szálak közül csak 1 futhat tovább.
+3. **`H`** Egy 32 bites számmal történő egyszerű értékadás .NET környezetben mindig atomi.
+4. **`H`** .NET környezetben 2 folyamat között kölcsönös kizárás a lock utasítással megvalósítható.
+5. **`H`** Ha adott két objektum és ezekre a lock utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+6. **`I`** .NET több nyelvet is támogat.
+7. **`I`** .NET NuGet csomagok formájában lehet kiegészítő könyvtárakat letölteni.
+8. **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
+9. **`I`** .JIT köztes kódot fordítja natív gépi kódra.
+10. **`H`** A közös dll-ek egy központi mappába történő telepítésének egyik előnye, hogy így minden esetben elkerülhető dll kell probléma.
