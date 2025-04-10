@@ -93,6 +93,86 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 * Az egyszerű értékadás primitív típusokhoz (mint az `int`, ami 32 bites) általában atomi művelet a .NET-ben, ami azt jelenti, hogy nem szakítható meg más szálak által.
 
 ***
+## Nagy Feladatok
+> ### 1. Modern nyelvi eszközök
+> Készítsen egy Area nevű osztályt, mellyel területeket lehet reprezentálni. Az osztály egy double típusú, Terulet nevű változóban tárolja a területet. A tagváltozó értéke egy SquareMeter nevű tulajdonságon (property) keresztül kérdezhető le és állítható be (írásnál kisebb érték esetén dobjon kivételt!).
+> Az osztály ezen felül tartalmaz egy SuspiciousValueSet eseményt (C# event). Az esemény akkor váljon ki, amikor a SquareMeter-nek 10.000-nél nagyobb érték kerül megadásra, és paraméterként adja át a SquareMeter új értékét.
+> Adja meg az Area osztály teljes C# forráskódját és egy pár soros példaprogramot, mely létrehoz egy példányt belőle, feliratkozik a SuspiciousValueSet eseményre, és az esemény bekövetkezésekor kiírja a konzolra, hogy mennyivel változik a terület. A megvalósítás során nem használhatja a .NET beépített eseménytípusait (EventHandler, Func, Action és hasonlók)! A megoldást külön lapon adja meg!
+
+```cs
+using System;
+
+public delegate void SuspiciousValueSetEventHandler(Area sender, double newValue);
+
+public class Area
+{
+    private double _terulet;
+
+    public event SuspiciousValueSetEventHandler SuspiciousValueSet;
+
+    public double Terulet
+    {
+        get { return _terulet; }
+        set
+        {
+            if (value > 10000)
+            {
+                if (SuspiciousValueSet != null)
+                {
+                    SuspiciousValueSet(this, value);
+                }
+            }
+            _terulet = value;
+        }
+    }
+
+    public Area(double kezdoTerulet)
+    {
+        Terulet = kezdoTerulet;
+    }
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        Area a = new Area(500);
+
+        // Feliratkozás a SuspiciousValueSet eseményre egy névtelen metódussal
+        a.SuspiciousValueSet += delegate (Area sender, double newValue)
+        {
+            Console.WriteLine($"Figyelmeztetés: A terület értéke túllépte a 10000-et! Új érték: {newValue}");
+            Console.WriteLine($"A terület megváltozott {newValue - sender.Terulet} értékkel.");
+        };
+
+        Console.WriteLine($"Kezdeti terület: {a.Terulet}");
+
+        a.Terulet = 12000; // Kiváltja az eseményt
+        Console.WriteLine($"Aktuális terület: {a.Terulet}");
+
+        a.Terulet = 9000; // Nem váltja ki az eseményt
+        Console.WriteLine($"Aktuális terület: {a.Terulet}");
+
+        a.Terulet = 15000; // Újra kiváltja az eseményt
+        Console.WriteLine($"Aktuális terület: {a.Terulet}");
+    }
+}
+``` 
+
+### 2. Írjon az alábbi követelményeknek megfelelő C# nyelvű Windows Forms alapú alkalmazást!
+> * Indulás után, amikor a felhasználó először kattint valamelyik egérgombbal, akkor helyezzen el egy folytonos vonallal rajzolt kitöltetlen 20 pixel oldalhosszúságú négyzetet úgy, hogy a négyzet bal felső kattintáskori aktuális egérpozícióban legyen. A négyzet ezt követően mindaddig ebben a pozícióban marad látható, amíg 2-4 másodperc közötti véletlenszerű idő le nem telik: ekkor a négyzet helyeződjön át a 200, 200 koordinátába.
+> * Amikor a felhasználó megnyomja a „C” billentyűt, a négyzet tűnjön el (ha még a négyzet megjelenítésre vár, akkor ennek semmi hatása nincs, a későbbi megjelenítésre sem).
+> * Az alkalmazás az 50, 100 koordinátában a „Látható” vagy „Nem látható” szöveget jelenítse meg annak függvényében, hogy a négyzet aktuálisan látható-e. A szöveg megjelenítését rajzolással oldja meg, nem használ hozzá vezérlőt (pl. Label)!
+> Segítség
+> * Egy véletlen egész szám generálásához a `new Random().Next(minimum_érték, maximum_érték)` utasítás használható.
+> * Az egér lenyomásakor a `MouseDown` esemény váltódik ki, mely rendelkezik egy `MouseEventArgs` koordinátákat tartalmazó paraméterrel. A `MouseEventArgs` paraméternek tartalmazza az egér kattintáskori X és Y tulajdonságban tartalmazza az egér koordinátáit.
+> * A feladatban szereplő intervallum(ok) esetében szabadon választhat inkluzív és exkluzív megközelítést.
+> Megkötések
+> * Csak a megköveteléshez szorosan hozzátartozó kódrészeket adja meg.
+> * Csak időzítő alapú megoldás fogadható el.
+> * Gondoskodjon valamennyi szükséges esemény kódjában történő beregisztrálásról.
+> * Gondoskodjon a felhasznált Timer objektum kódjában történő létrehozásáról és felparaméterezéséről. Vagyis azt nem feltételezheti, hogy a Visual Studio felületén drag and drop behúzásra kerül.
+> * A megoldást alább, a feladatlapon adja meg (illetve új lapon folytathatja, de azt jelezze a feladatlapon, ha külön lapot is használ).
 
 ### 3. Szálkezelés (23p) AI
 > Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást.
