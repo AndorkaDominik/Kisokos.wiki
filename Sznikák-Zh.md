@@ -355,3 +355,125 @@ public class Szalkezeles
     }
 }
 ```
+
+```cs
+using System;
+using System.Threading;
+
+public class Szalkezeles
+{
+    private static readonly Random random = new Random();
+    private static int kozosSzamlalo = 0;
+    private static bool versenyVege = false;
+    private static string gyoztes = null;
+    private static readonly object lockObj = new object();
+    private static EventWaitHandle versenyStartEvent = new ManualResetEvent(false);
+
+    public static void Main(string[] args)
+    {
+        Console.WriteLine("A szálkezelés első feladata.");
+
+        // Indítsuk el az első szálat
+        Thread elsoSzal = new Thread(FeladatElsoSzal);
+        elsoSzal.Start();
+
+        // Indítsuk el a második szálat
+        Thread masodikSzal = new Thread(FeladatMasodikSzal);
+        masodikSzal.Start();
+
+        // Várakozzunk 2,5 másodpercet (2500 milliszekundum)
+        Thread.Sleep(2500);
+
+        // Indítsuk el a versenyt (harmadik szál)
+        Thread versenySzal = new Thread(Verseny);
+        versenySzal.Start();
+
+        // Jelezzük a verseny kezdetét a várakozó szálaknak
+        versenyStartEvent.Set();
+
+        // Várakozzunk, amíg mindkét előző szál befejeződik
+        elsoSzal.Join();
+        masodikSzal.Join();
+
+        // Írjuk ki a verseny végét jelző üzenetet
+        Console.WriteLine("A jó verseny volt!");
+    }
+
+    static void FeladatElsoSzal()
+    {
+        // Várakozzunk a verseny kezdetére
+        versenyStartEvent.WaitOne();
+
+        while (!versenyVege)
+        {
+            int veletlenSzam = random.Next(0, 13);
+            int varakozasiIdo = 150;
+            Thread.Sleep(varakozasiIdo);
+
+            lock (lockObj)
+            {
+                if (!versenyVege)
+                {
+                    kozosSzamlalo += veletlenSzam;
+                    Console.WriteLine($"Első szál: hozzáadott {veletlenSzam}, új számláló: {kozosSzamlalo}");
+
+                    if (veletlenSzam == 0)
+                    {
+                        gyoztes = "Első szál";
+                        versenyVege = true;
+                        Console.WriteLine("Első szál: Győztem!");
+                    }
+                    else if (kozosSzamlalo >= 30)
+                    {
+                        gyoztes = "Első szál";
+                        versenyVege = true;
+                        Console.WriteLine("Első szál: Elértem a 30-at, győztem!");
+                    }
+                }
+            }
+        }
+    }
+
+    static void FeladatMasodikSzal()
+    {
+        // Várakozzunk a verseny kezdetére
+        versenyStartEvent.WaitOne();
+
+        while (!versenyVege)
+        {
+            int veletlenSzam = random.Next(0, 13);
+            int varakozasiIdo = 150;
+            Thread.Sleep(varakozasiIdo);
+
+            lock (lockObj)
+            {
+                if (!versenyVege)
+                {
+                    kozosSzamlalo -= veletlenSzam;
+                    Console.WriteLine($"Második szál: kivont {veletlenSzam}, új számláló: {kozosSzamlalo}");
+
+                    if (veletlenSzam == 0)
+                    {
+                        gyoztes = "Második szál";
+                        versenyVege = true;
+                        Console.WriteLine("Második szál: Győztem!");
+                    }
+                    else if (kozosSzamlalo <= -30)
+                    {
+                        gyoztes = "Második szál";
+                        versenyVege = true;
+                        Console.WriteLine("Második szál: Elértem a -30-at, győztem!");
+                    }
+                }
+            }
+        }
+    }
+
+    static void Verseny()
+    {
+        Console.WriteLine("A verseny elkezdődött!");
+        // A verseny maga nem csinál aktívan semmit, csak jelzi a kezdetét.
+        // A győzelem feltételeit a két versenyző szál ellenőrzi.
+    }
+}
+```
