@@ -34,6 +34,9 @@ public class Program
 }
 ```
 
+***
+
+
 ### 2. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 10/10
 
 *  **`I`** .NET-hez lehet NuGet csomagok formájában kiegészítő könyvtárakat letölteni.
@@ -92,6 +95,20 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 * Az `AutoResetEvent` valóban úgy működik, hogy a jelzés után csak egy várakozó szál ébred fel.
 * Az egyszerű értékadás primitív típusokhoz (mint az `int`, ami 32 bites) általában atomi művelet a .NET-ben, ami azt jelenti, hogy nem szakítható meg más szálak által.
 
+***
+### 6. .NET szerelvények
+
+a) Adja meg szóban, mit kell tenni az „A” szerelvényben/projektben, hogy az „A”-ban definiált típusokat a „B” szerelvényben/projektben használni lehessen.
+
+**Válasz:** Az „A” szerelvényre **referenciát kell hozzáadni** a „B” szerelvény/projekt függőségeihez.
+
+b) Adott egy .NET szerelvény, mely a szemantikus verziózást követi a kiadások során. Karikázza be a helyes verziószámot az alábbi számjegyben azt a számjegyet, melyet akkor kell növelni, ha olyan verziót adunk ki a szerelvényből, melynél a kompatibilitási szándék megvolt, csak bővült funkciókban: 2.**3**.0.0
+
+**Válasz:** A **3**-as számjegyet kell növelni (a másodlagos verziószám).
+
+7. .NET környezetben egy kiszolgáló oldali alkalmazást készítünk, melynek egyidőben nagyszámú kliens kiszolgálása (egy-egy kliens kiszolgálása rövid ideig tart). Adja meg annak a .NET fogalomnak/eszköznek a maximum egy-két szóval, amit ilyen esetben a legcélszerűbb használni a kliensek hatékony párhuzamos kiszolgálása érdekében.
+
+**Válasz:** **Aszinkron műveletek** vagy **Async-Await** vagy **Task-ok**. (Bármelyik egy-két szavas megnevezés elfogadható.)
 ***
 ## Nagy Feladatok
 ### 1. Modern nyelvi eszközök
