@@ -1,4 +1,5 @@
-## 2023
+# 2023
+## Teszt
 ### 1. (2p) AI
 > Adott az alábbi függvény, mutasson tetszőleges (de egyszerű) példát a függvény meghívására, melynek során lambda kifejezést használjon: `void Process(Func<int, string> func) { ... }`
 ```cs
