@@ -38,7 +38,7 @@ public class Program
 ***
 
 
-### 2. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 10/10
+### 2. Igaz vagy hamis (10p) 10/10
 
 *  **`I`** .NET-hez lehet NuGet csomagok formájában kiegészítő könyvtárakat letölteni.
 * **`I`** A C# kódból a fordítás során - amikor a szerelvény létrejön - köztes kód keletkezik, vagyis a szerelvények köztes (IL) kódot tartalmaznak.
@@ -50,7 +50,8 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ---
 
-### 3. Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p) AI
+### 3. Windows Forms 
+> Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p) AI
 
 * ✅ **UserControl származtatás**
 * ☐ ReusableControl
@@ -66,7 +67,8 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ***
 
-### 4. Mely fogalmak, nyelvi elemek hozhatók összefüggésbe költséges, nem felügyelt erőforrások életciklus menedzsmentjével kapcsolatban .NET környezetben? Jelölje meg a helyes válaszokat, akárhány helyes válasz lehet! (2p) AI
+### 4. Nem felügyelt erőforrások
+> Mely fogalmak, nyelvi elemek hozhatók összefüggésbe költséges, nem felügyelt erőforrások életciklus menedzsmentjével kapcsolatban .NET környezetben? > Jelölje meg a helyes válaszokat, akárhány helyes válasz lehet! (2p) AI
 
 * ☐ delete
 * ✅ **IDisposable**
@@ -81,7 +83,7 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ***
 
-### 5. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 8 pont ai nélkül
+### 5. Igaz vagy hamis (10p) 8 pont ai nélkül
 
 * **`H`** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
 * **`H -> AI`** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
@@ -177,7 +179,8 @@ public class Program
 }
 ``` 
 
-### 2. Írjon az alábbi követelményeknek megfelelő C# nyelvű Windows Forms alapú alkalmazást!
+### 2. Windows Forms alapú alkalmazást
+Írjon az alábbi követelményeknek megfelelő C# nyelvű Windows Forms alapú alkalmazást!
 > * Indulás után, amikor a felhasználó először kattint valamelyik egérgombbal, akkor helyezzen el egy folytonos vonallal rajzolt kitöltetlen 20 pixel oldalhosszúságú négyzetet úgy, hogy a négyzet bal felső kattintáskori aktuális egérpozícióban legyen. A négyzet ezt követően mindaddig ebben a pozícióban marad látható, amíg 2-4 másodperc közötti véletlenszerű idő le nem telik: ekkor a négyzet helyeződjön át a 200, 200 koordinátába.
 > * Amikor a felhasználó megnyomja a „C” billentyűt, a négyzet tűnjön el (ha még a négyzet megjelenítésre vár, akkor ennek semmi hatása nincs, a későbbi megjelenítésre sem).
 > * Az alkalmazás az 50, 100 koordinátában a „Látható” vagy „Nem látható” szöveget jelenítse meg annak függvényében, hogy a négyzet aktuálisan látható-e. A szöveg megjelenítését rajzolással oldja meg, nem használ hozzá vezérlőt (pl. Label)!
