@@ -806,3 +806,118 @@ public class Program
     }
 }
 ```
+
+## 2022 PZH Full ai Feladat leírások
+
+2) C# Windows Forms
+```cs
+Public partial class Forms:Form{
+
+	bool start = false;
+	Timer tim;
+	private int mX, mY;
+	
+	public Forms()
+	{
+		tim = new Timer();
+		
+		this.KeyDown += new KeyEventHandler(KeyPush);
+		tim.Tick += new EventHandler(TimTick);	
+		tim.Start();
+		
+		InitializeComponent();
+
+		public void KeyPush(KeyEventArgs e)
+		{
+			if(e.KeyCode && !start == Keys.S)
+			{
+				start = true; //...
+			}
+		}
+		
+		protected override void MouseMove(MouseEventArgs e)
+		{
+			base.MouseMove(e);
+			mX = e.X;
+			mY = e.Y;
+		}
+		
+		public void TimTick(EventArgs e)
+		{
+			int i = 50;
+			
+			if(i < 200 && start)
+				i += 1;
+				
+			Invalidate();
+		}
+
+		protected override void OnPaint(PaintEventArgs e)
+		{
+			Strings mmoves = mX.ToString() + mY.ToString();
+			
+			base.OnPaint(e);
+			e.Graphics.DrawRectangle(Brushes.Green, 50, 50, 30, 30);
+			e.Graphics.DrawStrings(mmoves, Brushes.Green, 500, 500);
+		}
+	}
+
+}
+```
+
+3) Szálkezelés
+```cs
+class Program
+{
+	private static long item = 0;
+	private static Random rnd;
+	private static object sync;
+	private static ManualResetEvent w = new ManualResetEvent();
+	
+	static void Main(string[] args)
+	{
+		Thread t1 = new Thread(T1Run);
+		Thread t2 = new Thread(T2Run);
+		rnd = new Random();
+		sync = new object();
+		
+		t1.Start();
+		t2.Start();
+		t1.Join();
+		t2.Join();
+		
+		while(t1.ThreadState == ThreadState.Running && t2.ThreadState == ThreadState.Running)
+		{
+			private static void T1Run()
+			{
+				lock(sync)
+				{
+					item = rnd.Next(1000)+1;
+					w.Set();
+				}
+			}
+		
+			private static void T2Run()
+			{
+				lock(sync)
+				{
+					ConsoleReadLine(item);
+					ConsoleWriteLine("{0}", item);
+					w.Set();
+				}
+			}	
+		
+			public long getItem()
+			{
+				lock(sync)
+				{
+					return item;
+				}
+			}	
+		}
+		
+		Console.WriteLine("Mindenki végzett!");
+	}
+}
+```
+
