@@ -94,7 +94,7 @@ Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újra
 
 ***
 ## Nagy Feladatok
-> ### 1. Modern nyelvi eszközök
+### 1. Modern nyelvi eszközök
 > Készítsen egy Area nevű osztályt, mellyel területeket lehet reprezentálni. Az osztály egy double típusú, Terulet nevű változóban tárolja a területet. A tagváltozó értéke egy SquareMeter nevű tulajdonságon (property) keresztül kérdezhető le és állítható be (írásnál kisebb érték esetén dobjon kivételt!).
 > Az osztály ezen felül tartalmaz egy SuspiciousValueSet eseményt (C# event). Az esemény akkor váljon ki, amikor a SquareMeter-nek 10.000-nél nagyobb érték kerül megadásra, és paraméterként adja át a SquareMeter új értékét.
 > Adja meg az Area osztály teljes C# forráskódját és egy pár soros példaprogramot, mely létrehoz egy példányt belőle, feliratkozik a SuspiciousValueSet eseményre, és az esemény bekövetkezésekor kiírja a konzolra, hogy mennyivel változik a terület. A megvalósítás során nem használhatja a .NET beépített eseménytípusait (EventHandler, Func, Action és hasonlók)! A megoldást külön lapon adja meg!
@@ -173,6 +173,93 @@ public class Program
 > * Gondoskodjon valamennyi szükséges esemény kódjában történő beregisztrálásról.
 > * Gondoskodjon a felhasznált Timer objektum kódjában történő létrehozásáról és felparaméterezéséről. Vagyis azt nem feltételezheti, hogy a Visual Studio felületén drag and drop behúzásra kerül.
 > * A megoldást alább, a feladatlapon adja meg (illetve új lapon folytathatja, de azt jelezze a feladatlapon, ha külön lapot is használ).
+
+```cs
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+public class MainForm : Form
+{
+    private Point squareLocation;
+    private bool squareVisible = false;
+    private bool firstClick = true;
+    private Timer timer;
+    private Random random = new Random();
+
+    public MainForm()
+    {
+        this.Text = "Négyzet Rajzoló";
+        this.Size = new Size(600, 400);
+        this.BackColor = Color.White;
+        this.MouseDown += MainForm_MouseDown;
+        this.KeyDown += MainForm_KeyDown;
+        this.Paint += MainForm_Paint;
+
+        // Timer létrehozása és konfigurálása
+        timer = new Timer();
+        timer.Tick += Timer_Tick;
+        timer.Interval = 3000; // Kezdeti érték, a tényleges intervallum a kattintáskor lesz beállítva
+        timer.Enabled = false;
+    }
+
+    private void MainForm_MouseDown(object sender, MouseEventArgs e)
+    {
+        if (firstClick)
+        {
+            squareLocation = new Point(e.X, e.Y);
+            squareVisible = true;
+            firstClick = false;
+
+            // Véletlenszerű idő beállítása a timerhez
+            timer.Interval = random.Next(2000, 4001);
+            timer.Enabled = true;
+
+            Invalidate(); // Újrarajzolás kérése
+        }
+    }
+
+    private void MainForm_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.C)
+        {
+            squareVisible = false;
+            Invalidate(); // Újrarajzolás kérése
+        }
+    }
+
+    private void MainForm_Paint(object sender, PaintEventArgs e)
+    {
+        using (Graphics g = e.Graphics)
+        using (Pen pen = new Pen(Color.Black))
+        using (SolidBrush brush = new SolidBrush(Color.Black))
+        {
+            if (squareVisible)
+            {
+                g.DrawRectangle(pen, squareLocation.X, squareLocation.Y, 20, 20);
+            }
+
+            string visibilityText = squareVisible ? "Látható" : "Nem látható";
+            g.DrawString(visibilityText, Font, brush, 50, 100);
+        }
+    }
+
+    private void Timer_Tick(object sender, EventArgs e)
+    {
+        squareLocation = new Point(200, 200);
+        timer.Enabled = false;
+        Invalidate(); // Újrarajzolás kérése az új pozícióban
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new MainForm());
+    }
+}
+```
 
 ### 3. Szálkezelés (23p) AI
 > Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást.
