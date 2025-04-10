@@ -42,9 +42,57 @@ public class Program
 * **`H`** .NET nem támogatja a (managed) C++ nyelvet.
 * **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
 
+Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz...
+
 ---
 
-Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz...
+### 3. Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p)
+
+* ✅ **UserControl származtatás**
+* ☐ ReusableControl
+* ☐ Form
+* ☐ ColorTextbox
+* ☐ Control származtatás
+* ☐ **Textbox származtatás**
+* ☐ Panel
+* ☐ ColorTextbox
+* ☐ Component származtatás
+
+**Magyarázat:** A legmegfelelőbb megoldás egy meglévő `TextBox` vezérlőből származtatni egy új vezérlőt (`Textbox származtatás`), vagy egy üres `UserControl`ból kiindulva beágyazni egy `TextBox`ot és hozzáadni a szükséges logikát (`UserControl származtatás`). A `ColorTextbox` egy konkrét, nem általánosítható megoldás lenne. A `Form`, `Panel` és `Component` nem a megfelelő alaptípusok egy szövegdoboz vezérlőhöz. A `Control származtatás` túl általános, a `TextBox` a specifikusabb és jobb kiindulási pont.
+
+***
+
+### 4. Mely fogalmak, nyelvi elemek hozhatók összefüggésbe költséges, nem felügyelt erőforrások életciklus menedzsmentjével kapcsolatban .NET környezetben? Jelölje meg a helyes válaszokat, akárhány helyes válasz lehet! (2p)
+
+* ☐ delete
+* ✅ **IDisposable**
+* ☐ INativeResource
+* ☐ IDeletable
+* ☐ destruktor
+* ☐ NativeCollect
+* ✅ **Dispose**
+* ✅ **using**
+
+**Magyarázat:** A nem felügyelt erőforrások (pl. fájlkezelők, hálózati kapcsolatok, COM objektumok) explicit felszabadítást igényelnek. A .NET-ben erre az `IDisposable` interfész és annak `Dispose()` metódusa szolgál. A `using` utasítás egy kényelmes módja az `IDisposable` interfészt implementáló objektumok automatikus felszabadítására. A destruktorok (.NET-ben finálizálók) is szerepet játszhatnak, de nem determinisztikus a futásuk, ezért az `IDisposable` a preferált mechanizmus. A `delete` és `IDeletable` nem standard .NET fogalmak. Az `INativeResource` nem egy általánosan használt interfésznév. A `NativeCollect` nem létezik a .NET erőforrás-kezelésében.
+
+***
+
+### 5. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p)
+
+* **H** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
+* **H** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+* **H** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
+* **I** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
+* **I** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
+
+**Magyarázat:**
+* A `lock` utasítás szálak közötti szinkronizációra szolgál ugyanazon a folyamaton belül, nem folyamatok között. Folyamatok közötti szinkronizációhoz más mechanizmusok szükségesek (pl. mutex).
+* Holtpont kialakulhat, ha a szálak eltérő sorrendben próbálnak zárolni erőforrásokat (ebben az esetben a két objektumot).
+* A .NET folyamat a kilépéskor csak az előtér szálakat várja be. A háttér szálak azonnal leállnak.
+* Az `AutoResetEvent` valóban úgy működik, hogy a jelzés után csak egy várakozó szál ébred fel.
+* Az egyszerű értékadás primitív típusokhoz (mint az `int`, ami 32 bites) általában atomi művelet a .NET-ben, ami azt jelenti, hogy nem szakítható meg más szálak által.
+
+***
 
 ### 3. Szálkezelés (23p) AI
 > Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást.
