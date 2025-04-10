@@ -517,17 +517,20 @@ public class Szalkezeles
 
 ## **Kisfeladatok**
 
-### 1) **Mit értünk horganyzás (anchor) fogalmán Windows Forms alkalmazások esetén?**
+### 1) horganyzás 
+> **Mit értünk horganyzás (anchor) fogalmán Windows Forms alkalmazások esetén?**
    Horganyzás (Anchor) fogalmán Windows Forms alkalmazások esetén azt értjük, hogy egy vezérlő melyik oldalához (felső, alsó, bal, jobb) vagy oldalaihoz van rögzítve a szülő konténerének a méretváltozásakor. A horgonyzás határozza meg, hogy a vezérlő mérete vagy pozíciója hogyan változik a szülő konténerének átméretezésekor.
 
-### 2) **Adja meg egy mondatban, Windows Forms környezetben milyen megközelítést érdemes választani egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz!**
+### 2) saját vezérlő
+> **Adja meg egy mondatban, Windows Forms környezetben milyen megközelítést érdemes választani egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz!**
    Windows Forms környezetben egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz, érdemes a **UserControl** megközelítést választani.
 
-### 3) **Egy Windows Forms alapú alkalmazásban a célunk egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakítása. Mit használna ehhez?**
+### 3) újrafelhasználható vezérlő
+> **Egy Windows Forms alapú alkalmazásban a célunk egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakítása. Mit használna ehhez?**
    Egy Windows Forms alapú alkalmazásban egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakításához a **UserControl** vezérlőt használnám.
 
 ## Nagyfeladatok
-> 1. 
+> 1. News Server 
 > News Server hírszervert reprezentál. Egy új hírt a PublicNews, a művelet kivételekkel jelzi, ha valami
 > null. Adja meg a NewsServer osztály teljes C# forráskódját, amely létrehoz egy példányt, feliratkozik az
 > eseményre, majd kiírja az esemény paramétereit a konzolra.
@@ -629,7 +632,7 @@ public class Program
 
 ***
 
-> ### 2.
+> ### 2. (50,50) koordináta
 > Az (50,50) koordinátában zöld színű 1 pixel vastag folytonos vonallal rajzolt, kitöltetlen, 100 pixel
 > oldalhosszúságú négyzet megjelenítése. “X” billentyű lenyomására a négyzet vonalának színe 10
 > másodperc alatt fokozatosan menjen át kékbe! Csak időzítő (Timer) alapú megoldás elfogadható!
@@ -711,7 +714,7 @@ public class MainForm : Form
 
 ***
 
-> ### 3.
+> ### 3. Thread kezelés
 > Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást!
 > Tegye fel, hogy egy már megírt kód szálakat indít (vagyis a szálak indításával nem kell foglalkoznia).
 > Mutasson elegáns, hatékonyan működő C# nyelvű Console – vagyis mem Windows Forms – alapú
