@@ -623,3 +623,186 @@ public class Program
     }
 }
 ```
+
+***
+
+> ### 2.
+> Az (50,50) koordinátában zöld színű 1 pixel vastag folytonos vonallal rajzolt, kitöltetlen, 100 pixel
+> oldalhosszúságú négyzet megjelenítése. “X” billentyű lenyomására a négyzet vonalának színe 10
+> másodperc alatt fokozatosan menjen át kékbe! Csak időzítő (Timer) alapú megoldás elfogadható!
+
+```cs
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+public class MainForm : Form
+{
+    private Point squareLocation = new Point(50, 50);
+    private const int squareSize = 100;
+    private Color currentColor = Color.Green;
+    private Color targetColor = Color.Blue;
+    private Timer colorChangeTimer;
+    private int totalSteps = 100; // Finomabb átmenet
+    private int currentStep = 0;
+
+    public MainForm()
+    {
+        this.Text = "Színváltó Négyzet";
+        this.Size = new Size(300, 300);
+        this.BackColor = Color.White;
+        this.Paint += MainForm_Paint;
+        this.KeyDown += MainForm_KeyDown;
+
+        colorChangeTimer = new Timer();
+        colorChangeTimer.Interval = 100; // 10 másodperc / 100 lépés = 100 ms lépésenként
+        colorChangeTimer.Tick += ColorChangeTimer_Tick;
+        colorChangeTimer.Enabled = false;
+    }
+
+    private void MainForm_Paint(object sender, PaintEventArgs e)
+    {
+        using (Graphics g = e.Graphics)
+        using (Pen pen = new Pen(currentColor, 1))
+        {
+            g.DrawRectangle(pen, squareLocation.X, squareLocation.Y, squareSize, squareSize);
+        }
+    }
+
+    private void MainForm_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.X && !colorChangeTimer.Enabled)
+        {
+            colorChangeTimer.Enabled = true;
+            currentStep = 0;
+        }
+    }
+
+    private void ColorChangeTimer_Tick(object sender, EventArgs e)
+    {
+        currentStep++;
+        if (currentStep <= totalSteps)
+        {
+            float progress = (float)currentStep / totalSteps;
+            int red = (int)(currentColor.R + (targetColor.R - currentColor.R) * progress);
+            int green = (int)(currentColor.G + (targetColor.G - currentColor.G) * progress);
+            int blue = (int)(currentColor.B + (targetColor.B - currentColor.B) * progress);
+            currentColor = Color.FromArgb(red, green, blue);
+            Invalidate(); // Újrarajzolás a megváltozott színnel
+        }
+        else
+        {
+            colorChangeTimer.Enabled = false;
+        }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new MainForm());
+    }
+}
+```
+
+***
+
+> ### 3.
+> Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást!
+> Tegye fel, hogy egy már megírt kód szálakat indít (vagyis a szálak indításával nem kell foglalkoznia).
+> Mutasson elegáns, hatékonyan működő C# nyelvű Console – vagyis mem Windows Forms – alapú
+> megoldást a következőre: Egy folyamatosan futó termelő szál egytől kezdve (kb.) másodpercenként egy
+> eggyel növekvő egész számot ír egy gyűjteménybe. A folyamatosan futó és várakozó fogyasztó szálak közül
+> - ezekből többet is indíthat a környezet, akár egymással párhuzamosan - a legelső, mely értesül arról, hogy
+> a gyűjtemény elemszáma elérte a 30-at, mielőbb írja ki a " megtelt" szöveget a konzolra, törölje az
+> elemeket a gyűjteményből, majd lépjen ki. Az egyes szálak indulási sorrendjével kapcsolatban nem tehet
+> fel semmit! Írjon egy olyan függvényt is, mellyel a rendszerben futó bármelyik szál bármikor lekérdezheti
+> a gyűjtemény aktuális elemszámát!
+> Írja meg a termelő és fogyasztó szál kódját, valamint egyéb szükséges változókat, inicializálásokat - a szálak
+> indításának kivételével. A megvalósítás során felhasználhatja a .NET keretrendszer List<T> osztályát (Add,
+> Count és Clear műveletek)
+
+```cs
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+public class Program
+{
+    private static List<int> gyujtemeny = new List<int>();
+    private static readonly object lockObj = new object();
+    private static ManualResetEvent megteltEvent = new ManualResetEvent(false);
+
+    // Függvény a gyűjtemény aktuális elemszámának lekérdezéséhez
+    public static int GetGyujtemenyElemSzam()
+    {
+        lock (lockObj)
+        {
+            return gyujtemeny.Count;
+        }
+    }
+
+    // Termelő szál kódja
+    public static void TermeloSzal()
+    {
+        int szam = 1;
+        while (true)
+        {
+            Thread.Sleep(1000); // Kb. másodpercenként
+
+            lock (lockObj)
+            {
+                gyujtemeny.Add(szam++);
+                Console.WriteLine($"Termelő: Hozzáadva {szam - 1}, elemszám: {gyujtemeny.Count}");
+                if (gyujtemeny.Count >= 30)
+                {
+                    megteltEvent.Set(); // Jelzi a fogyasztóknak, hogy a gyűjtemény megtelt
+                }
+            }
+        }
+    }
+
+    // Fogyasztó szál kódja
+    public static void FogyasztoSzal()
+    {
+        Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó várakozik...");
+        megteltEvent.WaitOne(); // Várakozás, amíg a gyűjtemény eléri a 30 elemet
+
+        lock (lockObj)
+        {
+            if (gyujtemeny.Count >= 30)
+            {
+                Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó: A gyűjtemény megtelt!");
+                gyujtemeny.Clear();
+                Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó: A gyűjtemény törölve. Új elemszám: {gyujtemeny.Count}");
+                // A fogyasztó kilép a ciklusból és befejeződik
+                return;
+            }
+        }
+    }
+
+    public static void Main(string[] args)
+    {
+        Console.WriteLine("Alkalmazás indult.");
+
+        // A feladat szerint a szálak indításával nem kell foglalkozni,
+        // de itt demonstrációképpen elindítunk egy termelő és két fogyasztó szálat.
+
+        Thread termelo = new Thread(TermeloSzal);
+        Thread fogyaszto1 = new Thread(FogyasztoSzal);
+        Thread fogyaszto2 = new Thread(FogyasztoSzal);
+
+        termelo.Start();
+        fogyaszto1.Start();
+        fogyaszto2.Start();
+
+        // A fő szál itt futhat tovább, vagy várhat a többi szál befejezésére.
+        // A fogyasztó szálak kilépnek, a termelő szál pedig folyamatosan fut.
+        // A demonstráció kedvéért a fő szál vár egy ideig, majd kilép.
+        Thread.Sleep(10000);
+        Console.WriteLine("Fő szál befejeződik.");
+    }
+}
+```
