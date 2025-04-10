@@ -1,5 +1,52 @@
-(23p)
-3. Szálkezelés
+## 2023
+### 1. (2p) AI
+> Adott az alábbi függvény, mutasson tetszőleges (de egyszerű) példát a függvény meghívására, melynek során lambda kifejezést használjon: `void Process(Func<int, string> func) { ... }`
+```cs
+public class Program
+{
+    public static void Process(Func<int, string> func)
+    {
+        // A függvény belsejében a 'func' paraméter egy olyan delegált,
+        // amely egy int-et vár bemenetként és egy string-et ad vissza.
+        // Itt csak meghívjuk a delegáltat egy példa értékkel és kiírjuk az eredményt.
+        string result = func(10);
+        Console.WriteLine($"A lambda kifejezés eredménye: {result}");
+    }
+
+    public static void Main(string[] args)
+    {
+        // Példa a Process függvény meghívására lambda kifejezéssel:
+        Process(x => $"A szám kétszerese: {x * 2}");
+
+        // Egy másik példa:
+        Process(y =>
+        {
+            if (y > 5)
+            {
+                return "Nagyobb, mint öt";
+            }
+            else
+            {
+                return "Nem nagyobb, mint öt";
+            }
+        });
+    }
+}
+```
+
+### 2. Igazak vagy hamisak az alábbi állítások? A sorok elején I és H betűkkel jelölje az igaz és hamis válaszokat (rossz válasz megadása pontlevonással jár, ha nem ad meg választ, az 0 pont)! (10p) 10/10
+
+*  **`I`** .NET-hez lehet NuGet csomagok formájában kiegészítő könyvtárakat letölteni.
+* **`I`** A C# kódból a fordítás során - amikor a szerelvény létrejön - köztes kód keletkezik, vagyis a szerelvények köztes (IL) kódot tartalmaznak.
+* **`I`** A DLL hell probléma elkerülésének egyik módja, ha az alkalmazás által használt dll-eket nem egy központi helyre, hanem az alkalmazás mappájába telepítjük (privát telepítés).
+* **`H`** .NET nem támogatja a (managed) C++ nyelvet.
+* **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
+
+---
+
+Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz...
+
+### 3. Szálkezelés (23p) AI
 > Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást.
 > Az alkalmazás fő szála először indítson el két szálat, várjon 2,5 másodpercet, majd indítsa el a versenyt (a verseny leírását lásd alább). A sorrend fontos!
 > A két szál először várjon a verseny elindítására (a várakozásnál hatékony megoldást törekedjen, kerülje az aktív, valamint a felesleges várakozást). Miután a fő szál elindítja a versenyt, a két szál egy „közös”, kezdőértékű számlálót tartalmazó ciklusban növeli, illetve csökkenti a számláló értékét. Minden iterációban adjon hozzá egy véletlen számot 0..12 között majd várakozzon 150 ms-ot.
