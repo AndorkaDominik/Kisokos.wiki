@@ -807,7 +807,7 @@ public class Program
 }
 ```
 
-# 2022 PZH Full ai Feladat leírások
+# 2022 PPZH Full ai Feladat leírások X
 ## Feleletválasztós rész: 
 1) 
 v1 = "valami"
