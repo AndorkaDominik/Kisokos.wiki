@@ -807,7 +807,27 @@ public class Program
 }
 ```
 
-## 2022 PZH Full ai Feladat leírások
+# 2022 PZH Full ai Feladat leírások
+## Feleletválasztós rész: 
+1) 
+v1 = "valami"
+v2 = 2
+
+Process ((v1, v2) => { return new string(v1, v2)})
+
+2) 
+- Másodikhoz X.
+
+3) 
+- Dockolás (ragasztás)
+
+4) 
+- Modálisan.
+
+5) 
+- TextBox leszármaztatást.
+
+## Nagy Feladatok
 
 ### 1) Modern nyelvi eszközök
 
