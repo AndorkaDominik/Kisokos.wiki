@@ -497,7 +497,7 @@ public class Szalkezeles
 ```
 
 
-# 2022
+# 2022 Full AI
 ## Teszt
 
 ### Igaz-hamis
@@ -511,3 +511,115 @@ public class Szalkezeles
 8. **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
 9. **`I`** .JIT köztes kódot fordítja natív gépi kódra.
 10. **`H`** A közös dll-ek egy központi mappába történő telepítésének egyik előnye, hogy így minden esetben elkerülhető dll kell probléma.
+
+## **Kisfeladatok**
+
+### 1) **Mit értünk horganyzás (anchor) fogalmán Windows Forms alkalmazások esetén?**
+   Horganyzás (Anchor) fogalmán Windows Forms alkalmazások esetén azt értjük, hogy egy vezérlő melyik oldalához (felső, alsó, bal, jobb) vagy oldalaihoz van rögzítve a szülő konténerének a méretváltozásakor. A horgonyzás határozza meg, hogy a vezérlő mérete vagy pozíciója hogyan változik a szülő konténerének átméretezésekor.
+
+### 2) **Adja meg egy mondatban, Windows Forms környezetben milyen megközelítést érdemes választani egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz!**
+   Windows Forms környezetben egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz, érdemes a **UserControl** megközelítést választani.
+
+### 3) **Egy Windows Forms alapú alkalmazásban a célunk egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakítása. Mit használna ehhez?**
+   Egy Windows Forms alapú alkalmazásban egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakításához a **UserControl** vezérlőt használnám.
+
+## Nagyfeladatok
+> 1. 
+> News Server hírszervert reprezentál. Egy új hírt a PublicNews, a művelet kivételekkel jelzi, ha valami
+> null. Adja meg a NewsServer osztály teljes C# forráskódját, amely létrehoz egy példányt, feliratkozik az
+> eseményre, majd kiírja az esemény paramétereit a konzolra.
+```cs
+using System;
+using System.Collections.Generic;
+
+public delegate void NewNewsEventHandler(NewsServer sender, NewsEventArgs args);
+
+public class NewsEventArgs : EventArgs
+{
+    public string Category { get; }
+    public string Title { get; }
+    public string Content { get; }
+    public DateTime PublicationDate { get; }
+
+    public NewsEventArgs(string category, string title, string content, DateTime publicationDate)
+    {
+        Category = category;
+        Title = title;
+        Content = content;
+        PublicationDate = publicationDate;
+    }
+}
+
+public class NewsServer
+{
+    private List<string> _validCategories = new List<string> { "Sport", "Politika", "Gazdaság", "Kultúra" };
+
+    public event NewNewsEventHandler NewNewsPublished;
+
+    public void PublicNews(string category, string title, string content)
+    {
+        if (string.IsNullOrEmpty(category) || string.IsNullOrEmpty(title) || string.IsNullOrEmpty(content))
+        {
+            throw new ArgumentNullException("A kategória, cím és tartalom nem lehet null vagy üres.");
+        }
+
+        if (!_validCategories.Contains(category, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"Érvénytelen kategória: {category}. Elfogadott kategóriák: {string.Join(", ", _validCategories)}");
+        }
+
+        DateTime publicationDate = DateTime.Now;
+        NewsEventArgs args = new NewsEventArgs(category, title, content, publicationDate);
+
+        OnNewNewsPublished(args);
+    }
+
+    protected virtual void OnNewNewsPublished(NewsEventArgs args)
+    {
+        NewNewsPublished?.Invoke(this, args);
+    }
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        NewsServer server = new NewsServer();
+
+        // Feliratkozás a NewNewsPublished eseményre egy névtelen metódussal
+        server.NewNewsPublished += (sender, args) =>
+        {
+            Console.WriteLine($"Új hír érkezett!");
+            Console.WriteLine($"Kategória: {args.Category}");
+            Console.WriteLine($"Cím: {args.Title}");
+            Console.WriteLine($"Tartalom: {args.Content}");
+            Console.WriteLine($"Közzététel dátuma: {args.PublicationDate}");
+            Console.WriteLine(new string('-', 30));
+        };
+
+        try
+        {
+            server.PublicNews("Sport", "Izgalmas meccs eredménye", "A hazai csapat nyert 3-2-re.");
+            server.PublicNews("Politika", "Új törvényjavaslat benyújtva", "A kormány új javaslatot terjesztett a parlament elé.");
+            server.PublicNews("Gazdaság", "Növekedés a tőzsdén", "A vezető indexek emelkedést mutattak a nap végén.");
+            server.PublicNews("Kultúra", "Bemutatták az új kiállítást", "Megnyílt a kortárs művészeti tárlat a múzeumban.");
+
+            // Kivételt fog okozni érvénytelen kategória miatt
+            // server.PublicNews("Bűnügy", "Letartóztatások a városban", "A rendőrség több embert őrizetbe vett.");
+
+            // Kivételt fog okozni null érték miatt
+            // server.PublicNews("Sport", null, "...");
+        }
+        catch (ArgumentNullException ex)
+        {
+            Console.WriteLine($"Hiba: {ex.Message}");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Hiba: {ex.Message}");
+        }
+
+        Console.ReadKey();
+    }
+}
+```
