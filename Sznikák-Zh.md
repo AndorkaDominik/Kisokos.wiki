@@ -809,7 +809,53 @@ public class Program
 
 ## 2022 PZH Full ai Feladat leírások
 
-2) C# Windows Forms
+### 1) Modern nyelvi eszközök
+
+```cs
+public delegate void Delegation(double old, double new);
+
+public class Price
+{
+	public event Delegation AmountChanged;
+	private double price, price2;
+	
+	public Price(double price)
+	{
+		this.price = price;
+	}
+	
+	public double Amount()
+	{	
+		get
+		{
+			return price;
+		}
+		set
+		{
+			AmountChanged(price, price2);
+		}
+	}
+}
+
+class Program
+{
+	static void Main(string[] args)
+	{
+		Price p = new Price(2022.5);
+		p.AmountChanged += EventHandler();
+		p.Amount = 2023.5;
+	}
+	
+	static void EventHandler(double old, double new)
+	{
+		Console.WriteLine("The old price: {0}\n", old);
+		Console.WriteLine("The new price: {0}\n", new);
+	}
+
+}
+```
+
+### 2) C# Windows Forms
 ```cs
 Public partial class Forms:Form{
 
@@ -865,7 +911,7 @@ Public partial class Forms:Form{
 }
 ```
 
-3) Szálkezelés
+### 3) Szálkezelés
 ```cs
 class Program
 {
