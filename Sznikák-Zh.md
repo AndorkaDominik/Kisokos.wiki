@@ -3,6 +3,22 @@
 ### 1. Functor (2p) AI
 > Adott az alábbi függvény, mutasson tetszőleges (de egyszerű) példát a függvény meghívására, melynek során lambda kifejezést használjon: `void Process(Func<int, string> func) { ... }`
 ```cs
+egyszerűbb:
+public class Program
+{
+    public static void Process(Func<int, string> func)
+    {
+        string result = func(10);
+        Console.WriteLine($"A lambda kifejezés eredménye: {result}");
+    }
+
+    public static void Main(string[] args)
+    {
+        Process(x => $"A szám kétszerese: {x * 2}");
+    }
+}
+
+// Ai
 public class Program
 {
     public static void Process(Func<int, string> func)
