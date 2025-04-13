@@ -16,53 +16,6 @@ public class Program
         Process(x => $"{x * x}");
     }
 }
-
-egyszerűbb:
-public class Program
-{
-    public static void Process(Func<int, string> func)
-    {
-        string result = func(10);
-        Console.WriteLine($"A lambda kifejezés eredménye: {result}");
-    }
-
-    public static void Main(string[] args)
-    {
-        Process(x => $"A szám kétszerese: {x * 2}");
-    }
-}
-
-// Ai
-public class Program
-{
-    public static void Process(Func<int, string> func)
-    {
-        // A függvény belsejében a 'func' paraméter egy olyan delegált,
-        // amely egy int-et vár bemenetként és egy string-et ad vissza.
-        // Itt csak meghívjuk a delegáltat egy példa értékkel és kiírjuk az eredményt.
-        string result = func(10);
-        Console.WriteLine($"A lambda kifejezés eredménye: {result}");
-    }
-
-    public static void Main(string[] args)
-    {
-        // Példa a Process függvény meghívására lambda kifejezéssel:
-        Process(x => $"A szám kétszerese: {x * 2}");
-
-        // Egy másik példa:
-        Process(y =>
-        {
-            if (y > 5)
-            {
-                return "Nagyobb, mint öt";
-            }
-            else
-            {
-                return "Nem nagyobb, mint öt";
-            }
-        });
-    }
-}
 ```
 
 ***
@@ -150,13 +103,13 @@ b) Adott egy .NET szerelvény, mely a szemantikus verziózást követi a kiadás
 ```cs
 using System;
 
-public delegate void SuspiciousValueSetEventHandler(Area sender, double newValue);
+public delegate void SusHandler(Area sender, double newValue);
 
 public class Area
 {
     private double _terulet;
 
-    public event SuspiciousValueSetEventHandler SuspiciousValueSet;
+    public event SusHandler SuspiciousValueSet;
 
     public double Terulet
     {
@@ -186,23 +139,12 @@ public class Program
     {
         Area a = new Area(500);
 
-        // Feliratkozás a SuspiciousValueSet eseményre egy névtelen metódussal
         a.SuspiciousValueSet += delegate (Area sender, double newValue)
         {
-            Console.WriteLine($"Figyelmeztetés: A terület értéke túllépte a 10000-et! Új érték: {newValue}");
             Console.WriteLine($"A terület megváltozott {newValue - sender.Terulet} értékkel.");
         };
 
-        Console.WriteLine($"Kezdeti terület: {a.Terulet}");
-
         a.Terulet = 12000; // Kiváltja az eseményt
-        Console.WriteLine($"Aktuális terület: {a.Terulet}");
-
-        a.Terulet = 9000; // Nem váltja ki az eseményt
-        Console.WriteLine($"Aktuális terület: {a.Terulet}");
-
-        a.Terulet = 15000; // Újra kiváltja az eseményt
-        Console.WriteLine($"Aktuális terület: {a.Terulet}");
     }
 }
 ``` 
@@ -367,8 +309,6 @@ public class Program
                 if (!versenyVege)
                 {
                     szamlalo += növekedes;
-                    Console.WriteLine($"Növelő szál: Számláló: {szamlalo}, Növekedés: {növekedes}");
-
                     if (növekedes == 0 || szamlalo >= 30)
                     {
                         GyoztesHirdetes("Növelő szál");
@@ -392,8 +332,6 @@ public class Program
                 if (!versenyVege)
                 {
                     szamlalo -= csökkenes;
-                    Console.WriteLine($"Csökkentő szál: Számláló: {szamlalo}, Csökkenés: {csökkenes}");
-
                     if (csökkenes == 0 || szamlalo <= -30)
                     {
                         GyoztesHirdetes("Csökkentő szál");
@@ -661,7 +599,6 @@ public class Program
     private static readonly object lockObj = new object();
     private static ManualResetEvent megteltEvent = new ManualResetEvent(false);
 
-    // Függvény a gyűjtemény aktuális elemszámának lekérdezéséhez
     public static int GetGyujtemenyElemSzam()
     {
         lock (lockObj)
@@ -681,7 +618,6 @@ public class Program
             lock (lockObj)
             {
                 gyujtemeny.Add(szam++);
-                Console.WriteLine($"Termelő: Hozzáadva {szam - 1}, elemszám: {gyujtemeny.Count}");
                 if (gyujtemeny.Count >= 30)
                 {
                     megteltEvent.Set(); // Jelzi a fogyasztóknak, hogy a gyűjtemény megtelt
@@ -693,42 +629,16 @@ public class Program
     // Fogyasztó szál kódja
     public static void FogyasztoSzal()
     {
-        Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó várakozik...");
         megteltEvent.WaitOne(); // Várakozás, amíg a gyűjtemény eléri a 30 elemet
 
         lock (lockObj)
         {
             if (gyujtemeny.Count >= 30)
             {
-                Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó: A gyűjtemény megtelt!");
                 gyujtemeny.Clear();
-                Console.WriteLine($"{Thread.CurrentThread.ManagedThreadId} fogyasztó: A gyűjtemény törölve. Új elemszám: {gyujtemeny.Count}");
-                // A fogyasztó kilép a ciklusból és befejeződik
                 return;
             }
         }
-    }
-
-    public static void Main(string[] args)
-    {
-        Console.WriteLine("Alkalmazás indult.");
-
-        // A feladat szerint a szálak indításával nem kell foglalkozni,
-        // de itt demonstrációképpen elindítunk egy termelő és két fogyasztó szálat.
-
-        Thread termelo = new Thread(TermeloSzal);
-        Thread fogyaszto1 = new Thread(FogyasztoSzal);
-        Thread fogyaszto2 = new Thread(FogyasztoSzal);
-
-        termelo.Start();
-        fogyaszto1.Start();
-        fogyaszto2.Start();
-
-        // A fő szál itt futhat tovább, vagy várhat a többi szál befejezésére.
-        // A fogyasztó szálak kilépnek, a termelő szál pedig folyamatosan fut.
-        // A demonstráció kedvéért a fő szál vár egy ideig, majd kilép.
-        Thread.Sleep(10000);
-        Console.WriteLine("Fő szál befejeződik.");
     }
 }
 ```
