@@ -1,3 +1,26 @@
+# I/H
+*  **`I`** .NET-hez lehet NuGet csomagok formájában kiegészítő könyvtárakat letölteni.
+* **`I`** A C# kódból a fordítás során - amikor a szerelvény létrejön - köztes kód keletkezik, vagyis a szerelvények köztes (IL) kódot tartalmaznak.
+* **`I`** A DLL hell probléma elkerülésének egyik módja, ha az alkalmazás által használt dll-eket nem egy központi helyre, hanem az alkalmazás mappájába telepítjük (privát telepítés).
+* **`H`** .NET nem támogatja a (managed) C++ nyelvet.
+* **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
+* **`H`** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
+* **`H -> AI`** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+* **`I`** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
+* **`I`** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
+* **`I`** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
+* **`I`** .Net környezet folyamat kilépésekor bevárja az összes előtér szálat.
+* **`I`** Amikor egy AutoResetEvent objektum jelzett lesz, a rá várakozó szálak közül csak 1 futhat tovább.
+* **`H`** Egy 32 bites számmal történő egyszerű értékadás .NET környezetben mindig atomi.
+* **`H`** .NET környezetben 2 folyamat között kölcsönös kizárás a lock utasítással megvalósítható.
+* **`H`** Ha adott két objektum és ezekre a lock utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
+* **`I`** .NET több nyelvet is támogat.
+* **`I`** .NET NuGet csomagok formájában lehet kiegészítő könyvtárakat letölteni.
+* **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
+* **`I`** .JIT köztes kódot fordítja natív gépi kódra.
+* **`H`** A közös dll-ek egy központi mappába történő telepítésének egyik előnye, hogy így minden esetben elkerülhető dll kell probléma.
+
+
 # 2023
 ## Teszt
 ### 1. Func (2p) AI
@@ -20,17 +43,6 @@ public class Program
 
 ***
 
-
-### 2. Igaz vagy hamis (10p) 10/10
-
-*  **`I`** .NET-hez lehet NuGet csomagok formájában kiegészítő könyvtárakat letölteni.
-* **`I`** A C# kódból a fordítás során - amikor a szerelvény létrejön - köztes kód keletkezik, vagyis a szerelvények köztes (IL) kódot tartalmaznak.
-* **`I`** A DLL hell probléma elkerülésének egyik módja, ha az alkalmazás által használt dll-eket nem egy központi helyre, hanem az alkalmazás mappájába telepítjük (privát telepítés).
-* **`H`** .NET nem támogatja a (managed) C++ nyelvet.
-* **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
-
----
-
 ### 3. Windows Forms 
 > Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz vezérlő bevezetése, mely automatikusan speciális háttérszínnel jelzi, ha egy érvényes számnév gépet be a felhasználó. Mit használna ehhez? (2p) AI
 
@@ -43,8 +55,6 @@ public class Program
 * ☐ Panel
 * ☐ ColorTextbox
 * ☐ Component származtatás
-
-**Magyarázat:** A legmegfelelőbb megoldás egy meglévő `TextBox` vezérlőből származtatni egy új vezérlőt (`Textbox származtatás`), vagy egy üres `UserControl`ból kiindulva beágyazni egy `TextBox`ot és hozzáadni a szükséges logikát (`UserControl származtatás`). A `ColorTextbox` egy konkrét, nem általánosítható megoldás lenne. A `Form`, `Panel` és `Component` nem a megfelelő alaptípusok egy szövegdoboz vezérlőhöz. A `Control származtatás` túl általános, a `TextBox` a specifikusabb és jobb kiindulási pont.
 
 ***
 
@@ -60,25 +70,6 @@ public class Program
 * ✅ **Dispose**
 * ✅ **using**
 
-**Magyarázat:** A nem felügyelt erőforrások (pl. fájlkezelők, hálózati kapcsolatok, COM objektumok) explicit felszabadítást igényelnek. A .NET-ben erre az `IDisposable` interfész és annak `Dispose()` metódusa szolgál. A `using` utasítás egy kényelmes módja az `IDisposable` interfészt implementáló objektumok automatikus felszabadítására. A destruktorok (.NET-ben finálizálók) is szerepet játszhatnak, de nem determinisztikus a futásuk, ezért az `IDisposable` a preferált mechanizmus. A `delete` és `IDeletable` nem standard .NET fogalmak. Az `INativeResource` nem egy általánosan használt interfésznév. A `NativeCollect` nem létezik a .NET erőforrás-kezelésében.
-
-***
-
-### 5. Igaz vagy hamis (10p) 8 pont ai nélkül
-
-* **`H`** .NET környezetben két folyamat közötti kölcsönös kizárás a `lock` utasítással megvalósítható.
-* **`H -> AI`** Ha adott két objektum, és ezekre a `lock` utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
-* **`I`** .NET környezetben egy folyamat a kilépéskor bevárja az összes előtér szálat.
-* **`I`** Amikor egy `AutoResetEvent` objektum jelzett lesz, a rá várakozó szálak közül csak egy szál futhat tovább.
-* **`I`** Egy 32 bites szám típusú változónak történő egyszerű értékadás .NET környezetben atomi.
-
-**Magyarázat:**
-* A `lock` utasítás szálak közötti szinkronizációra szolgál ugyanazon a folyamaton belül, nem folyamatok között. Folyamatok közötti szinkronizációhoz más mechanizmusok szükségesek (pl. mutex).
-* Holtpont kialakulhat, ha a szálak eltérő sorrendben próbálnak zárolni erőforrásokat (ebben az esetben a két objektumot).
-* A .NET folyamat a kilépéskor csak az előtér szálakat várja be. A háttér szálak azonnal leállnak.
-* Az `AutoResetEvent` valóban úgy működik, hogy a jelzés után csak egy várakozó szál ébred fel.
-* Az egyszerű értékadás primitív típusokhoz (mint az `int`, ami 32 bites) általában atomi művelet a .NET-ben, ami azt jelenti, hogy nem szakítható meg más szálak által.
-
 ***
 ### 6. .NET szerelvények
 
@@ -90,10 +81,43 @@ b) Adott egy .NET szerelvény, mely a szemantikus verziózást követi a kiadás
 
 **Válasz:** A **3**-as számjegyet kell növelni (a másodlagos verziószám).
 
-7. .NET környezetben egy kiszolgáló oldali alkalmazást készítünk, melynek egyidőben nagyszámú kliens kiszolgálása (egy-egy kliens kiszolgálása rövid ideig tart). Adja meg annak a .NET fogalomnak/eszköznek a maximum egy-két szóval, amit ilyen esetben a legcélszerűbb használni a kliensek hatékony párhuzamos kiszolgálása érdekében.
+### 7. .NET környezetben
+ egy kiszolgáló oldali alkalmazást készítünk, melynek egyidőben nagyszámú kliens kiszolgálása (egy-egy kliens kiszolgálása rövid ideig tart). Adja meg annak a .NET fogalomnak/eszköznek a maximum egy-két szóval, amit ilyen esetben a legcélszerűbb használni a kliensek hatékony párhuzamos kiszolgálása érdekében.
 
 **Válasz:** **Aszinkron műveletek** vagy **Async-Await** vagy **Task-ok**. (Bármelyik egy-két szavas megnevezés elfogadható.)
 ***
+
+### 1) horganyzás 
+> **Mit értünk horganyzás (anchor) fogalmán Windows Forms alkalmazások esetén?**
+   Horganyzás (Anchor) fogalmán Windows Forms alkalmazások esetén azt értjük, hogy egy vezérlő melyik oldalához (felső, alsó, bal, jobb) vagy oldalaihoz van rögzítve a szülő konténerének a méretváltozásakor. A horgonyzás határozza meg, hogy a vezérlő mérete vagy pozíciója hogyan változik a szülő konténerének átméretezésekor.
+
+### 2) saját vezérlő
+> **Adja meg egy mondatban, Windows Forms környezetben milyen megközelítést érdemes választani egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz!**
+   Windows Forms környezetben egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz, érdemes a **UserControl** megközelítést választani.
+
+### 3) újrafelhasználható vezérlő
+> **Egy Windows Forms alapú alkalmazásban a célunk egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakítása. Mit használna ehhez?**
+   Egy Windows Forms alapú alkalmazásban egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakításához a **UserControl** vezérlőt használnám.
+
+## Feleletválasztós rész: 
+1) 
+v1 = "valami"
+v2 = 2
+
+Process ((v1, v2) => { return new string(v1, v2)})
+
+2) 
+- Másodikhoz X.
+
+3) 
+- Dockolás (ragasztás)
+
+4) 
+- Modálisan.
+
+5) 
+- TextBox leszármaztatást.
+
 ## Nagy Feladatok
 ### 1. Modern nyelvi eszközök
 > Készítsen egy Area nevű osztályt, mellyel területeket lehet reprezentálni. Az osztály egy double típusú, Terulet nevű változóban tárolja a területet. A tagváltozó értéke egy SquareMeter nevű tulajdonságon (property) keresztül kérdezhető le és állítható be (írásnál kisebb érték esetén dobjon kivételt!).
@@ -358,34 +382,7 @@ public class Program
 ```
 
 
-# 2022 Full AI
-## Teszt
 
-### Igaz-hamis
-1. **`I`** .Net környezet folyamat kilépésekor bevárja az összes előtér szálat.
-2. **`I`** Amikor egy AutoResetEvent objektum jelzett lesz, a rá várakozó szálak közül csak 1 futhat tovább.
-3. **`H`** Egy 32 bites számmal történő egyszerű értékadás .NET környezetben mindig atomi.
-4. **`H`** .NET környezetben 2 folyamat között kölcsönös kizárás a lock utasítással megvalósítható.
-5. **`H`** Ha adott két objektum és ezekre a lock utasítással eltérő sorrendben szerez zárat két szál, nem alakulhat ki holtpont.
-6. **`I`** .NET több nyelvet is támogat.
-7. **`I`** .NET NuGet csomagok formájában lehet kiegészítő könyvtárakat letölteni.
-8. **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
-9. **`I`** .JIT köztes kódot fordítja natív gépi kódra.
-10. **`H`** A közös dll-ek egy központi mappába történő telepítésének egyik előnye, hogy így minden esetben elkerülhető dll kell probléma.
-
-## **Kisfeladatok**
-
-### 1) horganyzás 
-> **Mit értünk horganyzás (anchor) fogalmán Windows Forms alkalmazások esetén?**
-   Horganyzás (Anchor) fogalmán Windows Forms alkalmazások esetén azt értjük, hogy egy vezérlő melyik oldalához (felső, alsó, bal, jobb) vagy oldalaihoz van rögzítve a szülő konténerének a méretváltozásakor. A horgonyzás határozza meg, hogy a vezérlő mérete vagy pozíciója hogyan változik a szülő konténerének átméretezésekor.
-
-### 2) saját vezérlő
-> **Adja meg egy mondatban, Windows Forms környezetben milyen megközelítést érdemes választani egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz!**
-   Windows Forms környezetben egy olyan saját vezérlő készítéséhez, mely maga is több vezérlőt tartalmaz, érdemes a **UserControl** megközelítést választani.
-
-### 3) újrafelhasználható vezérlő
-> **Egy Windows Forms alapú alkalmazásban a célunk egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakítása. Mit használna ehhez?**
-   Egy Windows Forms alapú alkalmazásban egy összetett (több vezérlőből álló), újrafelhasználható vezérlő kialakításához a **UserControl** vezérlőt használnám.
 
 ## Nagyfeladatok
 > 1. News Server 
@@ -587,27 +584,6 @@ public class Program
     }
 }
 ```
-
-# 2022 PPZH Full ai Feladat leírások X
-## Feleletválasztós rész: 
-1) 
-v1 = "valami"
-v2 = 2
-
-Process ((v1, v2) => { return new string(v1, v2)})
-
-2) 
-- Másodikhoz X.
-
-3) 
-- Dockolás (ragasztás)
-
-4) 
-- Modálisan.
-
-5) 
-- TextBox leszármaztatást.
-
 ## Nagy Feladatok
 
 ### 1) Modern nyelvi eszközök
