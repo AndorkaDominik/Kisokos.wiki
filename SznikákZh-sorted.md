@@ -385,7 +385,7 @@ public class Program
 
 
 ## Nagyfeladatok
-> 1. News Server 
+> ### 1. News Server 
 > News Server hírszervert reprezentál. Egy új hírt a PublicNews, a művelet kivételekkel jelzi, ha valami
 > null. Adja meg a NewsServer osztály teljes C# forráskódját, amely létrehoz egy példányt, feliratkozik az
 > eseményre, majd kiírja az esemény paramétereit a konzolra.
