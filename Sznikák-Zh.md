@@ -1,6 +1,6 @@
 # 2023
 ## Teszt
-### 1. Functor (2p) AI
+### 1. Func (2p) AI
 > Adott az alábbi függvény, mutasson tetszőleges (de egyszerű) példát a függvény meghívására, melynek során lambda kifejezést használjon: `void Process(Func<int, string> func) { ... }`
 ```cs
 public class Program
