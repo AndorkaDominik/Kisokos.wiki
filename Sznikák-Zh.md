@@ -327,80 +327,109 @@ public class MainForm : Form
 ```cs
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 
-public class Szalkezeles
+public class Program
 {
-    private static readonly Random random = new Random();
+    private static int szamlalo = 0;
+    private static Random veletlen1;
+    private static Random veletlen2;
+    private static bool versenyIndult = false;
+    private static bool versenyVege = false;
+    private static string gyoztes = null;
+    private static readonly object lockObj = new object();
+    private static ManualResetEvent versenyStartEvent = new ManualResetEvent(false);
 
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
-        Console.WriteLine("A szálkezelés első feladata.");
+        veletlen1 = new Random();
+        veletlen2 = new Random();
 
-        // Indítsuk el az első szálat
-        Thread elsoSzal = new Thread(FeladatElsoSzal);
-        elsoSzal.Start();
+        Thread szal1 = new Thread(NöveloSzal);
+        Thread szal2 = new Thread(CsökkentőSzal);
 
-        // Indítsuk el a második szálat
-        Thread masodikSzal = new Thread(FeladatMasodikSzal);
-        masodikSzal.Start();
+        szal1.Start();
+        szal2.Start();
 
-        // Várakozzunk 2,5 másodpercet (2500 milliszekundum)
         Thread.Sleep(2500);
+        versenyIndult = true;
+        versenyStartEvent.Set(); // Verseny indításának jelzése
 
-        // Indítsuk el a versenyt (harmadik szál)
-        Thread versenySzal = new Thread(Verseny);
-        versenySzal.Start();
+        Task.WaitAll(Task.Run(() => szal1.Join()), Task.Run(() => szal2.Join())); // Hatékony várakozás a szálak befejezésére
 
-        // Várakozzunk, amíg mindkét előző szál befejeződik
-        elsoSzal.Join();
-        masodikSzal.Join();
-
-        // Írjuk ki a verseny végét jelző üzenetet
         Console.WriteLine("A jó verseny volt!");
     }
 
-    static void FeladatElsoSzal()
+    static void NöveloSzal()
     {
-        int szamlalo = 0;
-        for (int i = 0; i < 10; i++) // Például 10 iteráció
+        versenyStartEvent.WaitOne(); // Várakozás a verseny indulására
+
+        while (!versenyVege)
         {
-            int varakozasiIdo = random.Next(0, 13) * 150; // Véletlen várakozási idő 0 és 12 * 150 ms között
-            Thread.Sleep(varakozasiIdo);
-            szamlalo++;
-            Console.WriteLine($"Első szál: ciklus {i + 1}, számláló: {szamlalo}, várakozás: {varakozasiIdo} ms");
+            int növekedes = veletlen1.Next(13); // 0 és 12 közötti véletlen szám
+            lock (lockObj)
+            {
+                if (!versenyVege)
+                {
+                    szamlalo += növekedes;
+                    Console.WriteLine($"Növelő szál: Számláló: {szamlalo}, Növekedés: {növekedes}");
+
+                    if (növekedes == 0)
+                    {
+                        GyoztesHirdetes("Növelő szál");
+                        versenyVege = true;
+                    }
+                    else if (szamlalo >= 30)
+                    {
+                        GyoztesHirdetes("Növelő szál");
+                        versenyVege = true;
+                    }
+                }
+            }
+            Thread.Sleep(150);
         }
     }
 
-    static void FeladatMasodikSzal()
+    static void CsökkentőSzal()
     {
-        int szamlalo = 10; // Kezdőérték 10 a példa kedvéért
-        for (int i = 0; i < 10; i++) // Például 10 iteráció
+        versenyStartEvent.WaitOne(); // Várakozás a verseny indulására
+
+        while (!versenyVege)
         {
-            int varakozasiIdo = random.Next(0, 13) * 150; // Véletlen várakozási idő 0 és 12 * 150 ms között
-            Thread.Sleep(varakozasiIdo);
-            szamlalo--;
-            Console.WriteLine($"Második szál: ciklus {i + 1}, számláló: {szamlalo}, várakozás: {varakozasiIdo} ms");
+            int csökkenes = veletlen2.Next(13); // 0 és 12 közötti véletlen szám
+            lock (lockObj)
+            {
+                if (!versenyVege)
+                {
+                    szamlalo -= csökkenes;
+                    Console.WriteLine($"Csökkentő szál: Számláló: {szamlalo}, Csökkenés: {csökkenes}");
+
+                    if (csökkenes == 0)
+                    {
+                        GyoztesHirdetes("Csökkentő szál");
+                        versenyVege = true;
+                    }
+                    else if (szamlalo <= -30)
+                    {
+                        GyoztesHirdetes("Csökkentő szál");
+                        versenyVege = true;
+                    }
+                }
+            }
+            Thread.Sleep(150);
         }
     }
 
-    static void Verseny()
+    static void GyoztesHirdetes(string nyertesSzal)
     {
-        Console.WriteLine("A verseny elkezdődött!");
-        // A verseny logikája itt lenne, például a két szál eredményének összehasonlítása
-        // és annak eldöntése, hogy melyik szál érte el először a célját.
-
-        // A feladatleírás szerint a verseny akkor ér véget, ha az első szál eléri a 30-at,
-        // vagy a második szál a -30-at. Mivel a szálak nem osztanak közös állapotot
-        // ebben a példában, nehézkes közvetlenül ellenőrizni ezt a feltételt a verseny szálból.
-        // A fő szál (Main) indítja a versenyt, miután az első két szál elindult.
-        // A feladat szövege alapján úgy tűnik, hogy a "verseny" itt inkább egy szimbolikus
-        // elnevezés a két szál párhuzamos futására.
-
-        // Ha a cél az lenne, hogy a verseny szál figyelje az első két szál állapotát,
-        // akkor valamilyen mechanizmust kellene bevezetni az állapotmegosztásra (pl. közös változók, események).
-
-        // A feladat jelenlegi megfogalmazása alapján a verseny szál elindul, kiír egy üzenetet,
-        // és a fő szál várja be az első két szál befejeződését, majd kiírja a "A jó verseny volt!" üzenetet.
+        lock (lockObj)
+        {
+            if (gyoztes == null)
+            {
+                gyoztes = nyertesSzal;
+                Console.WriteLine($"{gyoztes} győztem!");
+            }
+        }
     }
 }
 ```
