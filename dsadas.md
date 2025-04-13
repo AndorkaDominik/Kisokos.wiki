@@ -57,11 +57,12 @@ namespace AreaF{
 public delegate void susevebnhandler(Area sender, double newVal);
 
 public class Area{
-	public Area(double t){
+    
+    public Area(double t){
     	Terulet = t;
     }
 
-	private double Terulet;
+    private double Terulet;
     
     public event susevebnhandler SusEvent;
     
@@ -70,11 +71,11 @@ public class Area{
         	return Terulet;
            }
         set{
-        	if(Terulet>value){
+            if(Terulet>value){
             	throw new ArgumentException("Kisebb érték");
             }
 
-			if(value > 10000.0){
+	    if(value > 10000.0){
             	SusEvent?.Invoke(this, value);
             }
             
@@ -84,14 +85,11 @@ public class Area{
 }
 
 public class App{
-	static void Main(){
+    static void Main(){
     	Area a = new Area(3.0);
-         a.SquareMeter = 5.0;
-        
-        a.SusEvent += 
-         (sender, newVal) => 
-        { Console.Write($"A val változott{a.SquareMeter - newVal}");};
-       a.SquareMeter=10001.0;
+        a.SquareMeter = 5.0;
+        a.SusEvent +=(sender, newVal) => { Console.Write($"A val változott{a.SquareMeter - newVal}");};
+        a.SquareMeter=10001.0;
     }
 }
 
