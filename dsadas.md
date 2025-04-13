@@ -48,3 +48,52 @@ namespace HelloWorld
   }
 }
 ```
+
+```cs
+using System; 
+
+namespace AreaF{
+
+public delegate void susevebnhandler(Area sender, double newVal);
+
+public class Area{
+	public Area(double t){
+    	Terulet = t;
+    }
+
+	private double Terulet;
+    
+    public event susevebnhandler SusEvent;
+    
+    public double SquareMeter{
+    	get{ 
+        	return Terulet;
+           }
+        set{
+        	if(Terulet>value){
+            	throw new ArgumentException("Kisebb érték");
+            }
+
+			if(Terulet > 10000){
+            	SusEvent?.Invoke(this, value);
+            }
+            
+            Terulet=value;
+        }
+    }
+}
+
+public class App{
+	static void Main(){
+    	Area a = new Area(3.0);
+        a.SusEvent += 
+         (sender, newVal) => 
+        { Console.Write($"A val változott{a.SquareMeter - newVal}");};
+        a.SquareMeter = 5.0;
+        a.SquareMeter=100000;
+    }
+}
+
+}
+```
+
