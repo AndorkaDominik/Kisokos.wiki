@@ -1,4 +1,4 @@
-## .NET vizsga kidolgozás (kérdés-válasz formában)
+## 1. előadás
 
 ### 1. Ismertesse a felügyelt futtatókörnyezetek fontosabb jellemzőit!
 **Válasz:**
