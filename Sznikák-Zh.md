@@ -46,8 +46,6 @@ public class Program
 * **`H`** .NET nem támogatja a (managed) C++ nyelvet.
 * **`H`** .NET Framework alapú konzol alkalmazások Linuxon is futnak.
 
-Egy Windows Forms alapú alkalmazásban a célunk egy olyan testreszabott, újrafelhasználható szövegdoboz...
-
 ---
 
 ### 3. Windows Forms 
