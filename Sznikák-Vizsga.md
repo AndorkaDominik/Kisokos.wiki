@@ -424,3 +424,59 @@ AdvancedMediaPlayer interfésszel működik. Adapterrel össze lehet őket hango
                                                                           | +playMp4(file): void|
                                                                           +---------------------+
 ```
+
+## Imsc
+### 2022
+IMSc (opcionális)
+
+Amennyiben a feladatot megoldja, tegyen egy csillagot a dolgozat fejlécébe az „IMSc pont” cella mellé!
+
+Írjon egy, a következő követelményeknek megfelelő aszinkron függvényt C# nyelven:
+
+A bemenete egy szövegfájl útvonala, és visszaadja, hogy hány darab 'a' karakter van a fájlban.
+A megvalósítás során használja fel a .NET File.ReadAllTextAsync aszinkron statikus műveletet, mely bemenete egy szövegfájl útvonala, „kimenete” pedig a fájl tartalma string formában (ezen művelet visszatérési típusa nem string, hanem a .NET aszinkron függvények konvenciójának megfelelő olyan típus, mely egy string típusú eredményt szolgáltat).
+A megvalósítás során a modern .NET platform eszköztárára és mechanizmusaira építsen, ill. kövesse a kapcsolódó ajánlásokat.
+Azt feltételezheti, hogy a feldolgozandó fájlok rövidek, csak a fájl I/O korlátoz (a CPU nem), vagyis a karakterek megszámolása nagyon gyorsan megtörténik (a karakterek számolását nem kell külön threadpool szálon végeznie).
+
+```cs
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
+public class FileProcessor
+{
+    public static async Task<int> CountOccurrencesOfAAsync(string filePath)
+    {
+        string content = await File.ReadAllTextAsync(filePath);
+        return content.Count(c => c == 'a' || c == 'A');
+    }
+
+    public static async Task Main(string[] args)
+    {
+        string testFilePath = "testfile.txt";
+
+        await File.WriteAllTextAsync(testFilePath, "Ez egy teszt szöveg, amelyben sok a karakter van, és nagy A is.");
+
+        int aCount = await CountOccurrencesOfAAsync(testFilePath);
+        Console.WriteLine($"A 'a' és 'A' karakterek száma a fájlban: {aCount}");
+
+        await File.WriteAllTextAsync(testFilePath, "Nincs 'a' itt.");
+        aCount = await CountOccurrencesOfAAsync(testFilePath);
+        Console.WriteLine($"A 'a' és 'A' karakterek száma a fájlban: {aCount}");
+
+        try
+        {
+            await CountOccurrencesOfAAsync("nonexistentfile.txt");
+        }
+        catch (FileNotFoundException)
+        {
+            Console.WriteLine("Hiba: A fájl nem található.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Váratlan hiba: {ex.Message}");
+        }
+    }
+}
+```
