@@ -144,11 +144,76 @@ public class Program
     }
 }
 ```
-### 2020 1. Vizsga
-
-
-
 ### 2020 2. Vizsga
+Készítsen egy Kitten nevű osztályt kisgicát reprezentál. A kiscicát meg lehet simogatni (Stroke művelet) és meg lehet etetni (Feed művelet). A Stroke művelet a kisica boldogságához 3, a Feed 4 egységgel járul hozzá. Amennyiben egy simogatás során a cica boldogsága meghaladja a 12-t, a kisica dorombolni kezd, amit a Purr nevű eseménnyel jelez, és paraméterben átadja a cica aktuális boldogságszámát.
+
+A cica aktuális boldogságszáma a Count tulajdonsággal legyen lekérdezhető.
+
+Adja meg a Kitten osztály teljes C# nyelvű forráskódját és egy pár soros példaprogramot, mely létrehoz egy példányt belőle, feliratkozik az eseményére, és annak minden kiváltódásakor kiírja a cica boldogságszámát a konzolra. A megvalósítás során nem használhatja a .NET keretrendszer beépített eseménytípusait.
+
+A megoldását egy .cs kiterjesztésű mellékletben adja be.
+
+```cs
+using System;
+
+public class Kitten
+{
+    private int happiness;
+
+    public int Count
+    {
+        get { return happiness; }
+        private set { happiness = value; }
+    }
+
+    public delegate void PurrEventHandler(int currentHappiness);
+
+    public event PurrEventHandler Purr;
+
+    public Kitten()
+    {
+        happiness = 0;
+    }
+
+    public void Stroke()
+    {
+        happiness += 3;
+        if (happiness > 12)
+        {
+            if (Purr != null)
+            {
+                Purr(happiness);
+            }
+        }
+    }
+
+    public void Feed()
+    {
+        happiness += 4;
+    }
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        Kitten kitten = new Kitten();
+
+        kitten.Purr += (currentHappiness) =>
+        {
+            Console.WriteLine($"A cica dorombol! Aktuális boldogságszám: {currentHappiness}");
+        };
+
+        Console.WriteLine($"Kezdeti boldogság: {kitten.Count}");
+
+        kitten.Feed();
+       
+        kitten.Stroke(); // Boldogság 4+3=7 (nincs dorombolás)
+        
+        Console.ReadKey();
+    }
+}
+```
 
 ### 2020 3. Vizsga
 Készítsen egy `NumberStore` nevű osztályt, mely egy egész érték tárolására szolgál! Az osztály egy int típusú, val nevű tagváltozóban egy számot tárol. A tagváltozó értéke egy Value nevű tulajdonságon (property) keresztül kérdezhető le és állítható be. A NumberStore osztály ezen kívül publikál még egy eseményt, mely akkor váltódik ki, amikor a val változóba 0 (nulla) érték kerül beállításra, és paraméterben átadja, hogy addig összesen hányszor került 0 érték beállításra (beleszámítva az aktuális esetet is). Az esemény ne váltódjon ki, ha a korábbi érték 0 volt.
