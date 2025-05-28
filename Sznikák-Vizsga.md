@@ -4,6 +4,20 @@ paraméterében a megváltozott adatot.
 - **`I`**  Az adathozzéférési réteg (Data Access Layer) a két és háromrétegű architektúrának is része.
 - **`H`**  A Separation of Concerns elv egyik előnye, hogy támogatja a párhuzamos adatfeldolgozást.
 
+# Kifejtős
+Eseményvezérelt programozás és grafikus megjelenítés.
+a) Definíálja a .NET UserControl fogalmát! Milyen két fontos szerepe van a fejlesztés során? (3p)
+```
+• A vezérlőelem maga is egy űrlap, tartalmazhat vezérlőelemeket: 
+tipikusan együtt előforduló vezérlőelemek összekötése
+• Tervezési időben vizuálisan elkészíthetjük összetett vezérlőelemeinket, 
+pont úgy, ahogy egy formot is „összekattintanánk”.
+```
+
+b) Mikor készítsünk saját UserControl-t? Két cél:
+> Újrafelhasználás
+> Összetett felhasználói felület modularizálásának eszköze!
+
 # Nagyfeladatok
 ## Nyelvi eszközök
 ### 2022
