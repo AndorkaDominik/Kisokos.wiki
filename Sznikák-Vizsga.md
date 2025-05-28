@@ -259,3 +259,168 @@ public class Form1 : Form
     }
 }
 ```
+
+## Szálkezelés
+### 2022
+3. Szálkezelés - Írjon az alábbiaknak megfelelő C# nyelvű konzol alkalmazást. (20p)
+
+Az alkalmazás fő szála (ez maga a Main függvényt hívó szál) indítson el két azonos módon viselkedő (lásd következő pont) munkaszálat.
+
+Egy munkaszál az indítás után egy ciklusban generáljon véletlen számokat 0...100 között, és ezeket írja bele egy közös stack (típusa Stack) gyűjteménybe a Push művelet felhasználásával. A munkaszál a ciklusból akkor lépjen ki és fejezze be a futását, amikor a generált véletlen szám értéke 99.
+
+A fő szál a munkaszálak indítása után egy ciklusban folyamatosan olvassa ki a munkaszálak által a közös stackbe írt véletlen számokat (Pop művelet) és ezeket írja ki a konzolra. Tartsa szem előtt, hogy ekkor a munkaszálak még futhatnak! A fő szál munkaszálak által stackbe írt számokat a lehető leghamarabb írja ki (hatékony megoldásra törekedjen, kerülje az aktív, valamint a felesleges várakozásokat)! Azt, hogy a stack üres-e, a Count property/tulajdonság segítségével tudja ellenőrizni.
+
+A fő szál akkor fejezze be az adatok feldolgozását, amikor a munkaszálak kiléptek és a stack már kiürült. Némiképp kevesebb pontszámért olyan megoldást is választhat, mely nem gondoskodik arról, hogy a munkaszálak kilépését követően a stackben levő adatok feldolgozásra kerüljenek.
+
+A feladatban szereplő intervallumok esetén szabadon választhat inkluzív és exkluzív megközelítést.
+Segítség: Véletlen egész számok generálásához egy Random osztálybeli objektumot kell létrehozni (ezt csak egyszer), és a Next(maximum_érték) művelettel az egyes számokat generálni.
+
+```cs
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+public class Program
+{
+    private static Stack<int> sharedStack = new Stack<int>();
+    private static object stackLock = new object();
+    private static Random random = new Random();
+    private static int activeWorkerThreads = 0;
+
+    public static void Main(string[] args)
+    {
+        Console.WriteLine("Main thread started. Starting worker threads...");
+
+        Interlocked.Increment(ref activeWorkerThreads);
+        Thread worker1 = new Thread(WorkerThreadMethod);
+        worker1.Start();
+
+        Interlocked.Increment(ref activeWorkerThreads);
+        Thread worker2 = new Thread(WorkerThreadMethod);
+        worker2.Start();
+
+        while (true)
+        {
+            int number = -1;
+            bool popped = false;
+
+            lock (stackLock)
+            {
+                if (sharedStack.Count > 0)
+                {
+                    number = sharedStack.Pop();
+                    popped = true;
+                }
+                else if (activeWorkerThreads == 0)
+                {
+                    break;
+                }
+            }
+
+            if (popped)
+            {
+                Console.WriteLine($"Main thread read: {number}");
+            }
+            else
+            {
+                Thread.Sleep(10);
+            }
+        }
+
+        Console.WriteLine("Main thread finished processing.");
+    }
+
+    private static void WorkerThreadMethod()
+    {
+        Console.WriteLine($"Worker thread {Thread.CurrentThread.ManagedThreadId} started.");
+        
+        while (true)
+        {
+            int generatedNumber;
+            lock (random)
+            {
+                generatedNumber = random.Next(0, 101);
+            }
+
+            lock (stackLock)
+            {
+                sharedStack.Push(generatedNumber);
+                Monitor.Pulse(stackLock);
+            }
+
+            if (generatedNumber == 99)
+            {
+                break;
+            }
+
+            Thread.Sleep(1);
+        }
+
+        Interlocked.Decrement(ref activeWorkerThreads);
+        lock (stackLock)
+        {
+            Monitor.Pulse(stackLock);
+        }
+        Console.WriteLine($"Worker thread {Thread.CurrentThread.ManagedThreadId} finished.");
+    }
+}
+```
+
+## Tervezési minták
+### 2022
+4. Tervezési minták (20p)
+
+Jellemezze röviden az "Adapter" tervezési mintát, annak object adapter variánsát! Mire ad megoldást a "Adapter" tervezési minta? Mutassa be általánosságában vagy a minta egy alkalmazásán keresztül (elég az egyik) a minta működését! Ezen belül rajzolja fel a minta osztálydiagramját, valamint röviden adja meg a mintában szereplő osztályok szerepét! Az osztálydiagramon a minta működésének szempontjából kritikus metódusok esetében pszeudokódot is adjon meg!
+
+```
+Az Adapter tervezési minta (design pattern) célja, hogy összeegyeztethetetlen interfészeket 
+működésképesen összekapcsoljon, azaz egy meglévő osztály interfészét úgy alakítja át, 
+hogy az egy másik elvárt interfész szerint használható legyen.
+
+🔧 Mire ad megoldást az Adapter minta?
+Gyakran előfordul, hogy egy meglévő osztály (például egy régi könyvtár) funkcionalitása 
+hasznos lenne, de annak interfésze nem kompatibilis az új rendszerrel. Az Adapter minta 
+lehetővé teszi, hogy ezt a régi osztályt változtatás nélkül integráljuk az új rendszerbe.
+
+🧩 Object Adapter variáns
+Az object adapter a meglévő osztály egy példányát (objektumát) használja, nem örökléssel
+adaptál, hanem kompozícióval. Ez rugalmasabb, mert lehetővé teszi többféle célosztály 
+adaptálását, és futásidőben is cserélhető a célobjektum.
+
+📘 Példa: Média lejátszó adapter
+Cél:
+Van egy új lejátszó rendszer, ami MediaPlayer interfészt használ, de egy régi könyvtár 
+AdvancedMediaPlayer interfésszel működik. Adapterrel össze lehet őket hangolni.
+
+      +-------------------+
+      |    MediaPlayer    |<-------------------+
+      +-------------------+                    |
+      | +play(audioType, fileName): void       |
+      +-------------------+                    |
+                      ▲                        |
+                      |                        |
+              +------------------+             |
+              | AudioPlayer      |             |
+              +------------------+             |
+              | +play(audioType, fileName):void|             +------------------------+
+              +------------------+             |             | AdvancedMediaPlayer    |
+                                               |             +------------------------+
+                                               |             | +playVlc(file): void   |
+                                               |             | +playMp4(file): void   |
+                                               |             +------------------------+
+                                               |                         ▲
+                                               |                         |
+                                     +-------------------+     +---------------------+
+                                     | MediaAdapter      |     | VlcPlayer           |
+                                     +-------------------+     +---------------------+
+                                     | - advancedPlayer  |     | +playVlc(file): void|
+                                     +-------------------+     +---------------------+
+                                     | +play(audioType, file): void                 |
+                                     +-------------------+                         |
+                                                                                   |
+                                                                          +---------------------+
+                                                                          | Mp4Player           |
+                                                                          +---------------------+
+                                                                          | +playMp4(file): void|
+                                                                          +---------------------+
+```
