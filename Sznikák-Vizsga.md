@@ -766,6 +766,97 @@ public class Program
 ### 2020 1.vizsga
 
 ### 2020 2.vizsga
+Többszálú alkalmazások
+
+Készítsen az alábbiaknak megfelelő C# nyelvű konzol alkalmazást! Ennek során a lehető legegyszerűbb kódszerkezetre törekedjen (lehetőleg egy, esetleg két osztály, minimális számú saját függvény bevezetésével).
+
+Az alkalmazás fő szála (ez maga a Main függvényt hívó szál) először egy listába rakjon be 50 darab 0..50 közötti véletlen számot, majd indítson el két munkaszálat. A munkaszálak indítását követően írják ki a "Felkészültem" szöveget. Miután mindkét munkaszál kiírta ezt a szöveget (de csak azután!) a fő szál írja ki a "Mindenki felkészült" szöveget.
+
+A két munkaszál feladata hogy a fő szál által előállított listában levő elemek átlagát "közös erőfeszítéssel", párhuzamosan futva kiszámolják. Ezt úgy oldják meg, hogy mindaddig, amíg a lista ki nem ürül, folyamatosan kiolvassák és eltávolítják a lista utolsó elemét, és ezt hozzáadják egy közös összeghez. Az alábbi kódrészlet (feltéve, hogy a numbers egy List<int> objektum) kiolvasása és eltávolítja a lista utolsó elemét, ezt a kódrészletet felhasználhatja a megoldás során:
+
+int last = numbers[numbers.Count - 1];
+numbers.RemoveAt(numbers.Count - 1);
+
+A munkaszálak, miután végeztek, fejezzék be a futásukat. Miután a munkaszálak befejezték a futásukat (miután kiléptek!), a fő szál írja ki az átlagot (közös összeg double-re castolva osztva a kezdeti elemszám).
+
+A megoldásában a várakozások esetén hatékony megoldásra törekedjen, kerülje az aktív, valamint a felesleges várakozásokat.
+
+A feladatban szereplő esetleges intervallumok esetében szabadon választhat inkluzív és exkluzív megközelítést.
+
+Segítség: Véletlen egész számok generálásához egy Random osztálybeli objektumot kell létrehozni (ezt csak egyszer), és Next(maximum_érték) művelettel az egyes számokat generálni.
+
+A megoldását egy .cs kiterjesztésű mellékletben adja be.
+
+```cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+
+public class Program
+{
+    private static List<int> numbers = new List<int>();
+    private static long totalSum = 0;
+    private static int initialCount;
+    private static object listLock = new object();
+    private static CountdownEvent readySignal = new CountdownEvent(2);
+
+    public static void Main(string[] args)
+    {
+        Random random = new Random();
+        for (int i = 0; i < 50; i++)
+        {
+            numbers.Add(random.Next(51)); // 0..50 közötti számok
+        }
+        initialCount = numbers.Count;
+
+        Thread worker1 = new Thread(WorkerTask);
+        Thread worker2 = new Thread(WorkerTask);
+
+        worker1.Start();
+        worker2.Start();
+
+        Console.WriteLine("Felkészültem");
+
+        readySignal.Wait();
+
+        Console.WriteLine("Mindenki felkészült");
+
+        worker1.Join();
+        worker2.Join();
+
+        double average = (double)totalSum / initialCount;
+        Console.WriteLine($"A listaelemek átlaga: {average:F2}");
+    }
+
+    private static void WorkerTask()
+    {
+        long workerLocalSum = 0;
+        int value;
+
+        readySignal.Signal();
+
+        while (true)
+        {
+            lock (listLock)
+            {
+                if (numbers.Count > 0)
+                {
+                    value = numbers[numbers.Count - 1];
+                    numbers.RemoveAt(numbers.Count - 1);
+                }
+                else
+                {
+                    break;
+                }
+            }
+            workerLocalSum += value;
+        }
+
+        Interlocked.Add(ref totalSum, workerLocalSum);
+    }
+}
+```
 
 ### 2020 3.vizsga
 Többszálú alkalmazások
