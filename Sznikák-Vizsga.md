@@ -291,6 +291,54 @@ class Program
 }
 ```
 
+### 2018
+```cs
+namespace vizsga1
+{
+    public delegate void CourseChangingDelegate(string name, int numberOfCourse);
+
+    class Course
+    {
+        List<string> list = new List<string>();
+        public event CourseChangingDelegate CourseChanged;
+
+        public void Register(string name)
+        {
+            list.Add(name);
+            if (CourseChanged != null)
+            {
+                CourseChanged(name, StudentCount);
+            }
+        }
+
+        public int StudentCount
+        {
+            get
+            {
+                return list.Count;
+            }
+        }
+    }
+
+    class Program
+    {
+        public static void Main(string[] args)
+        {
+            Course course = new Course();
+            course.CourseChanged += WriteCourse;
+            course.Register("Janos");
+            course.Register("Ferenc");
+            course.Register("Adam");
+            Console.ReadKey();
+        }
+
+        public static void WriteCourse(string name, int numberOfCourse)
+        {
+            Console.WriteLine(name);
+        }
+    }
+}
+```
 
 ## Windows Form (Lehet hogy csak SAML lesz nem ennyire komlikált)
 ### 2022
@@ -944,6 +992,49 @@ public class q3
             }
         }
     }
+```
+
+### 2018
+```cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+
+class Processor
+{
+    static List<int> values = new List<int>();
+    private static AutoResetEvent wh = new AutoResetEvent(false);
+
+    static void Main(string[] args)
+    {
+        Thread t = new Thread(WorkerFunction);
+        t.Start();
+
+        values.Add(5);
+        wh.Set();
+
+        t.Join();
+        Console.ReadKey();
+    }
+
+    static void WorkerFunction()
+    {
+        wh.WaitOne();
+        int n = values.ElementAt(0);
+        values.RemoveAt(0);
+        Console.WriteLine(n);
+    }
+
+    static int GetCount()
+    {
+        object syncObject = new object();
+        lock (syncObject)
+        {
+            return values.Count;
+        }
+    }
+}
 ```
 
 ## Tervezési minták
