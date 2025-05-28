@@ -144,6 +144,103 @@ public class Program
     }
 }
 ```
+### 2020 1. Vizsga
+
+
+
+### 2020 2. Vizsga
+
+### 2020 3. Vizsga
+Készítsen egy `NumberStore` nevű osztályt, mely egy egész érték tárolására szolgál! Az osztály egy int típusú, val nevű tagváltozóban egy számot tárol. A tagváltozó értéke egy Value nevű tulajdonságon (property) keresztül kérdezhető le és állítható be. A NumberStore osztály ezen kívül publikál még egy eseményt, mely akkor váltódik ki, amikor a val változóba 0 (nulla) érték kerül beállításra, és paraméterben átadja, hogy addig összesen hányszor került 0 érték beállításra (beleszámítva az aktuális esetet is). Az esemény ne váltódjon ki, ha a korábbi érték 0 volt.
+
+Adja meg a NumberStore osztály teljes C# nyelvű forráskódját és egy pár soros példaprogramot, mely létrehoz egy példányt belőle, feliratkozik az eseményére, és annak minden kiváltódásakor kiírja az addigi 0 beállítások számát. A megvalósítás során nem használhatja a .NET keretrendszer beépített eseménytípusait.
+```cs
+using System;
+
+public class NumberStore
+{
+    private int val;
+    private int zeroSetCount = 0;
+
+    public delegate void ZeroValueSetEventHandler(int currentZeroCount);
+
+    public event ZeroValueSetEventHandler ZeroValueSet;
+
+    public int Value
+    {
+        get { return val; }
+        set
+        {
+            int oldValue = val;
+            val = value;
+
+            if (val == 0)
+            {
+                if (oldValue != 0)
+                {
+                    zeroSetCount++;
+                    if (ZeroValueSet != null)
+                    {
+                        ZeroValueSet(zeroSetCount);
+                    }
+                }
+            }
+        }
+    }
+
+    public NumberStore()
+    {
+        val = 0;
+        zeroSetCount = 1; // Kezdeti 0 érték miatt, ha az esemény nem várt lenne a konstruktorban
+                          // Ha csak a *beállításkor* kell számolni, akkor 0 marad,
+                          // és az első 0 beállításkor lesz 1.
+                          // A feladat szerint "összesen hányszor került 0 érték beállításra",
+                          // ez impliciten az inicializációra is vonatkozhat.
+                          // De az "esemény ne váltódjon ki, ha a korábbi érték 0 volt" miatt
+                          // valószínűleg csak a property setteren keresztül történő beállításokra.
+                          // Így a konstruktorban 0-val inicializáljuk.
+    }
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        NumberStore store = new NumberStore();
+
+        store.ZeroValueSet += (count) =>
+        {
+            Console.WriteLine($"A nulla érték beállítása megtörtént. Eddigi 0 beállítások száma: {count}");
+        };
+
+        Console.WriteLine($"Kezdeti érték: {store.Value}");
+
+        store.Value = 10;
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 0; // Esemény kiváltva, count: 1
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 5;
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 0; // Esemény kiváltva, count: 2
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 0; // Nem váltódik ki esemény, mert az előző is 0 volt
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 100;
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        store.Value = 0; // Esemény kiváltva, count: 3
+        Console.WriteLine($"Érték beállítva: {store.Value}");
+
+        Console.ReadKey();
+    }
+}
+```
+
 
 ### Unknown
 ```cs
@@ -306,6 +403,144 @@ public class Form1 : Form
     }
 }
 ```
+
+## Eseményvezérelt
+### 2020 1. Vizsga
+
+### 2020 2. Vizsga
+
+### 2020 3. Vizsga
+Eseményvezérelt programozás és grafikus megjelenítés
+
+Írjon az alábbi követelményeknek megfelelő C# nyelvű Windows Forms alapú alkalmazást!
+
+A feladat egy kör rajzolására és két mérő alkalmazás elkészítése:
+
+Indulás után véletlenszerű (0-7 másodperc között) jelenítsen meg egy 2 pixel vastag, kék színű vonallal rajzolt kitöltetlen 100 pixel oldalhosszúságú négyzetet az 100, 100 koordinátán.
+Ezt követően arra számítunk, hogy a felhasználó lenyomja az „x” billentyűt vagy lenyomja a valamelyik egérgombot.
+Amint a felhasználó lenyomta a billentyűt „x”, vagy lenyomta az egérrel, az alkalmazás írja ki az ablak 100, 100 pozíciójában a négyzet megjelenése és a billentyűlenyomás/egérkattintás között eltelt időt tizedes formában. A szöveg megjelenítését rajzolással oldja meg, nem használhat hozzá vezérlőt (pl. Label-t)!
+Segítség
+
+Az aktuális idő lekérdezéséhez a DateTime.Now használható, ami egy DateTime típusú objektumot ad vissza. Két DateTime objektum különbségének meghatározására ki kell vonni egymásból két DateTime objektumot. A szokásos TimeSpan objektumot kapja eredményül.
+Egy új véletlen szám generálásához new Random().Next(maximum_érték) alkalmazható.
+Az egér lenyomásakor a MouseDown esemény váltódik ki, mely rendelkezik egy MouseEventArgs paraméterrel. A MouseEventArgs paraméter az X és Y tulajdonságokban tartalmazza az egér aktuális koordinátáit.
+A feladatban esetlegesen szereplő intervallum(ok) esetén szabadon választhat inkluzív és exkluzív megközelítést.
+Megkötések
+
+Csak a megoldáshoz szorosan hozzátartozó kódrészleteket adja meg.
+Csak időzítő alapú megoldás fogadható el.
+Gondoskodjon valamennyi szükséges esemény kódból történő beregisztrálásáról.
+Gondoskodjon a felhasznált Timer objektum kódból történő létrehozásáról és felparaméterezéséről. Vagyis azt nem feltételezheti, hogy a Visual Studio felületén drag&droppal behúzásra kerül.
+A megoldását egy .cs kiterjesztésű mellékletben adja be.
+```cs
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+public class Form1 : Form
+{
+    private const int SquareSize = 100;
+    private const int LineWidth = 2;
+    private const int FixedSquareX = 100; // A feladat szerint a négyzet az 100, 100 koordinátán
+    private const int FixedSquareY = 100; // jelenjen meg indulás után
+    private const int TextDisplayX = 100;
+    private const int TextDisplayY = 100;
+
+    private Rectangle squareRect;
+    private DateTime squareDisplayTime;
+    private Timer initialDisplayTimer;
+    private bool measurementActive = false;
+    private TimeSpan elapsedTime;
+    private Random random = new Random();
+
+    public Form1()
+    {
+        this.Text = "Időmérő alkalmazás";
+        this.Size = new Size(800, 600);
+        this.DoubleBuffered = true;
+
+        this.Paint += Form1_Paint;
+        this.KeyDown += Form1_KeyDown;
+        this.MouseDown += Form1_MouseDown;
+
+        initialDisplayTimer = new Timer();
+        initialDisplayTimer.Tick += InitialDisplayTimer_Tick;
+        initialDisplayTimer.Stop();
+
+        StartInitialDisplayTimer();
+    }
+
+    private void StartInitialDisplayTimer()
+    {
+        int randomInterval = random.Next(0, 7001); // 0-7 másodperc között, milliszekundumban
+        initialDisplayTimer.Interval = randomInterval;
+        initialDisplayTimer.Start();
+    }
+
+    private void InitialDisplayTimer_Tick(object sender, EventArgs e)
+    {
+        initialDisplayTimer.Stop();
+        squareRect = new Rectangle(FixedSquareX, FixedSquareY, SquareSize, SquareSize);
+        squareDisplayTime = DateTime.Now;
+        measurementActive = true;
+        this.Invalidate();
+    }
+
+    private void Form1_Paint(object sender, PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+
+        if (squareRect != Rectangle.Empty)
+        {
+            using (Pen bluePen = new Pen(Color.Blue, LineWidth))
+            {
+                g.DrawRectangle(bluePen, squareRect);
+            }
+        }
+
+        if (!measurementActive && elapsedTime != TimeSpan.Zero)
+        {
+            string timeText = $"Eltelt idő: {elapsedTime.TotalSeconds:F2} másodperc";
+            g.DrawString(timeText, SystemFonts.DefaultFont, Brushes.Black, TextDisplayX, TextDisplayY + SquareSize + 10);
+        }
+    }
+
+    private void Form1_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (measurementActive && (e.KeyCode == Keys.X))
+        {
+            RecordTimeAndDisplay();
+        }
+    }
+
+    private void Form1_MouseDown(object sender, MouseEventArgs e)
+    {
+        if (measurementActive)
+        {
+            RecordTimeAndDisplay();
+        }
+    }
+
+    private void RecordTimeAndDisplay()
+    {
+        if (measurementActive)
+        {
+            elapsedTime = DateTime.Now - squareDisplayTime;
+            measurementActive = false;
+            this.Invalidate(new Rectangle(TextDisplayX, TextDisplayY + SquareSize, 300, 50)); // Csak a szöveg területét érvénytelenítjük
+        }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new Form1());
+    }
+}
+```
+
 
 ## Szálkezelés
 ### 2022
