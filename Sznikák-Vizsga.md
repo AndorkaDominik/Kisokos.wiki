@@ -647,6 +647,91 @@ public class Program
     }
 }
 ```
+### 2020 1.vizsga
+
+### 2020 2.vizsga
+
+### 2020 3.vizsga
+Többszálú alkalmazások
+
+Készítsen az alábbi követelményeknek megfelelő C# nyelvű konzol alkalmazást! Ennek során a lehető legegyszerűbb kódszerkezetre törekedjen (lehetőleg egy, esetleg két osztály, minimális számú saját függvény bevezetésével).
+
+Az alkalmazás fő szála (ez maga a Main függvényt hívó szál) először egy listába rakjon be 500 darab 0..8 közötti véletlen számot, majd indítson el két munkaszálat. A munkaszálak indítását követően írják ki a "Felkészültem" szöveget. Miután mindkét munkaszál kiírta ezt a szöveget (de csak azután!) a fő szál írja ki a "Mindenki kész" szöveget.
+
+A két munkaszál feladata hogy a fő szál által előállított listában levő elemeket négyzetösszeggel, párhuzamosan futva kiszámolják. Ezt úgy oldják meg, hogy mindaddig, amíg a lista ki nem ürül, folyamatosan kiolvassák és eltávolítják a lista utolsó elemét, és ennek négyzetét hozzáadják az addigi közös négyzetösszeghez. Az alábbi kódrészlet (feltéve, hogy a numbers egy List<int> objektum) kiolvasása és eltávolítja a lista utolsó elemét, ezt felhasználhatja a megoldás során:
+
+int last = numbers[numbers.Count - 1];
+numbers.RemoveAt(numbers.Count - 1);
+
+A munkaszálak, miután végeztek, fejezzék be a futásukat. Miután a munkaszálak befejezték a futásukat (miután kiléptek!), a fő szál írja ki az eredményt.
+
+A megoldásában a várakozások esetén hatékony megoldásra törekedjen, kerülje az aktív, valamint a felesleges várakozásokat.
+
+A feladatban szereplő esetleges intervallumok esetében szabadon választhat inkluzív és exkluzív megközelítést.
+
+Segítség: Véletlen egész számok generálásához egy Random osztálybeli objektumot kell létrehozni (ezt csak egyszer), és Next(maximum_érték) művelettel az egyes számokat generálni.
+
+A megoldását egy .cs kiterjesztésű mellékletben adja be.
+```cs
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Collections.Concurrent;
+
+public class Program
+{
+    private static ConcurrentBag<int> numbers = new ConcurrentBag<int>();
+    private static long totalSquareSum = 0;
+    private static CountdownEvent readySignal = new CountdownEvent(2);
+    private static int activeWorkers = 0;
+
+    public static void Main(string[] args)
+    {
+        Random random = new Random();
+        for (int i = 0; i < 500; i++)
+        {
+            numbers.Add(random.Next(9)); // 0..8 közötti számok
+        }
+
+        Thread worker1 = new Thread(WorkerTask);
+        Thread worker2 = new Thread(WorkerTask);
+
+        Interlocked.Increment(ref activeWorkers);
+        Interlocked.Increment(ref activeWorkers);
+
+        worker1.Start();
+        worker2.Start();
+
+        Console.WriteLine("Felkészültem");
+
+        readySignal.Wait();
+
+        Console.WriteLine("Mindenki kész");
+
+        worker1.Join();
+        worker2.Join();
+
+        Console.WriteLine($"Végső négyzetösszeg: {Interlocked.Read(ref totalSquareSum)}");
+    }
+
+    private static void WorkerTask()
+    {
+        long workerSquareSum = 0;
+        int value;
+
+        readySignal.Signal();
+        
+        while (numbers.TryTake(out value))
+        {
+            workerSquareSum += (long)value * value;
+        }
+
+        Interlocked.Add(ref totalSquareSum, workerSquareSum);
+        Interlocked.Decrement(ref activeWorkers);
+    }
+}
+```
 
 ## Tervezési minták
 ### 2022
@@ -705,6 +790,78 @@ AdvancedMediaPlayer interfésszel működik. Adapterrel össze lehet őket hango
                                                                           +---------------------+
                                                                           | +playMp4(file): void|
                                                                           +---------------------+
+```
+
+### 2020 3.vizsga
+Tervezési minták
+
+Készítsen az alábbi specifikációhoz UML osztálydiagramot! Alkalmazza a Singleton tervezési mintát, ahol szükséges! Nevezze a tervezés során felhasznált tervezési mintákat és röviden térjen ki rá, megoldásában mely osztályok felelnek meg a minták egyes szereplőinek, Döntéseit ahol szükséges, rövid szöveges indoklással magyarázza. Törekedjen rá, hogy a modell minél kifejezőbb legyen! Ahol szükséges, a tervezési minták szempontjából lényeges műveleteknél adjon meg pszeudokódot! A feladatra egyes részén csak akkor adható pont, ha a megfelelő tervezési minta a megvalósításban is felhasználásra kerül. A feladatot olvassa végig, mielőtt hozzákezd a megoldáshoz! A megoldását papíron vázolja le, majd szkennelje be/fényképezze le és mellékelje. Valamennyi szépen körbemasszált kép formátum és pdf is elfogadott.
+
+Egy fájlkezelő alkalmazás megvalósítását prototípusát tervezzük. Az alkalmazásnak támogatnia kell a könyvtárhierarchia memóriabeli reprezentálását: a könyvtárak tartalmazhatnak fájlokat és további alkönyvtárakat is. A fájlok vonatkozásában a fájl nevét és méretét kell nyilvántartani, a könyvtáraknál nevét. Az alkalmazás tervezésénél fontos szempont, hogy a név és a méret egységes formában legyen lekérdezhető a fájlokra és könyvtárakra vonatkozóan. A könyvtárak nem tárolhatnak méretet, hiszen azt mindig le kell kérdezni a frissen ki kell számolni (a könyvtárak esetében a méret a könyvtárakban és az alkönyvtárakban elhelyezkedő fájlt (valamennyi fájlt) méretének összegét adja vissza).
+
+A fájlkezelő alkalmazásban lehetőség van adott könyvtár/fájl felvételére vagy eltávolítására. Ezek a műveletek a könyvtárhoz kerülnek bevezetésre. Az egyes könyvtárak változásairól (amikor fájlt vagy alkönyvtárat vesznek fel bele, vagy törölnek belőle) a fájlkezelő alkalmazás felületénél jelenítenek meg információt a felhasználó számára. Jelenleg két szekrényből álló, melyek folyamatosan értesülnek egy könyvtár változásairól egy hierarchikus nézetet és egy statisztikai nézetet. A hierarchikus nézet a könyvtárban lévő fájlok és könyvtárak nevét jeleníti meg, a statisztikai nézet pedig a könyvtár tartalmának méretét mutatja. Nem használhat C# eseményeket a megvalósítás során! Ügyeljen arra, hogy minél egységesebb legyen az új típusú nézeteket az alkalmazásba!
+
+```
+1. Composite minta
+Cél: Lehetővé teszi, hogy fájlok és könyvtárak egységesen kezelhetők legyenek, mint Component objektumok.
+
+Component: FileSystemElement (absztrakt osztály vagy interfész, pl. getName(), getSize())
+
+Leaf: File (tárol nevet és méretet)
+
+Composite: Directory (tartalmaz fájlokat vagy könyvtárakat, add(), remove())
+
+2. Observer minta
+Cél: A nézetek automatikus értesítése, ha egy könyvtár változik.
+
+Subject: Directory (regisztrálja és értesíti a nézeteket)
+
+Observer: View (absztrakt), HierarchyView, StatisticsView
+
+3. Singleton minta
+Cél: Csak egyetlen példány legyen az alkalmazás fájlkezelőjéből.
+
+Singleton: FileManager (kezeli a fájlrendszert, példányosítása privát konstruktorral és getInstance() metódussal)
+
+          <<abstract>>
+       +--------------------+
+       | FileSystemElement  |
+       +--------------------+
+       | +getName(): String |
+       | +getSize(): int    |
+       +--------------------+
+              ▲      ▲
+              |      |
+  +-----------+      +-------------+
+  |                            |   |
++---------+         +----------------------+
+|  File   |         |     Directory        |
++---------+         +----------------------+
+| - name  |         | - name               |
+| - size  |         | - children[]         |
++---------+         | - observers[]        |
+| +getSize()        +----------------------+
+| +getName()        | +add(FileSystemElem) |
++---------+         | +remove(elem)        |
+                    | +getSize()           |
+                    | +notifyObservers()   |
+                    +----------------------+
+                              |
+                              v
+                  <<abstract>> View
+                          /     \
+                         /       \
+                        v         v
+               HierarchyView  StatisticsView
+
+              Singleton:
+              +-----------------+
+              |  FileManager    |
+              +-----------------+
+              | - instance      |
+              | +getInstance()  |
+              +-----------------+
+
 ```
 
 ## Imsc
