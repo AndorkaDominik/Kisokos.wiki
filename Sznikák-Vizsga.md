@@ -145,6 +145,53 @@ public class Program
 }
 ```
 
+### Unknown
+```cs
+public delegate void SpeedlsLimited(int n);
+
+class SpeedLimiter
+{
+	public event SpeedlsLimited SL;
+	private int speed = 0;
+	private static int speedLimit = 90;
+	
+	public int Speed
+	{
+		get 
+		{
+			return speed;
+		}
+		set
+		{
+			if(value > speedLimit)
+			{
+			    speed = speedLimit;
+				SL(value);
+			}
+			else
+			    speed = value;
+		}
+	}
+}
+
+class Program
+{
+	static void Main(string[] args)
+	{
+		SpeedLimiter s = new SpeedLimiter();
+		s.SL += eventHandler;
+		s.Speed = 70;
+		s.Speed = 30;
+		s.Speed = 120;
+		Console.ReadKey();
+	}
+	
+	static void eventHandler(int n)
+	{
+		Console.WriteLine($"{n}");
+	}
+}
+```
 
 
 ## Windows Form (Lehet hogy csak SAML lesz nem ennyire komlikált)
