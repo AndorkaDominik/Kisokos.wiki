@@ -1005,6 +1005,83 @@ AdvancedMediaPlayer interfésszel működik. Adapterrel össze lehet őket hango
                                                                           +---------------------+
 ```
 
+### 2020 2.vizsga
+Tervezési minták
+
+Készítsen az alábbi specifikációhoz UML osztálydiagramot! Alkalmazza a tanult tervezési mintákat, ahol szükséges! Nevezze a tervezés során felhasznált tervezési mintákat, és röviden térjen ki rá, megoldásában mely osztályok felelnek meg a minta egyes szereplőinek. Döntéseit, ahol szükséges, rövid szöveges indoklással egészítse ki! Törekedjen rá, hogy a modell minél kifejezőbb legyen! Ahol szükséges, a tervezési minták szempontjából lényeges műveleteknél adjon meg pszeudokódot! A feladatra egyes részén csak akkor adható pont, ha a megfelelő tervezési minta a megoldásban alkalmazásra kerül. A feladatot olvassa végig, mielőtt hozzákezd a megoldáshoz!
+
+A megoldását papíron rajzolja le, majd szkennelje be/fényképezze le és mellékelje. Valamennyi széles körben használt kép formátum és pdf is elfogadott.
+
+A Byton egy újgenerációs kínai elektromos önvezető autó, a feladatunk a navigációs szoftver elkészítése. Adott a start és a cél koordinátája: ezek alapján történik az útvonaltervezés és maga a navigáció.
+
+Az adott start és cél koordinátákra többféle útvonaltervező algoritmust alkalmazhatunk, amelyek visszaadnak egy kiszámított útvonalat, ami koordinátákat tartalmaz. Jelenleg a gyors és a gazdaságos tervezés támogatott, de ezek pontos belső működésével kapcsolatban nincsenek további információink (nem kell modellezni).
+A navigálásnál két opció van: szimuláció vagy a valódi navigáció. Mindkét navigáció egy adott útvonalat kap, amin dolgozik. Lehetőség van a navigációt léptetni, vagy egyben lefuttatni.
+A cégnél szeretnénk használni az előző két opción túl a Tesla navigációt is, de sajnos az ottani navigációs szoftver stringként kódolt GPS koordinátapárok listáját várja bemenetként, nem útvonalat. Fontos kiemelni, hogy a Tesla navigáció egy külső könyvtár formájában áll rendelkezésre, annak forráskódján nem lehet módosítani: jelen formájában szükséges megoldani az általunk készített kódba illesztést.
+
+A Bytonnak kiemelten fontos, hogy a tervezett szoftver minél könnyebben kiterjeszthető legyen!
+
+```
+           +------------------+
+           |  RoutePlanner    |<-------------------+
+           +------------------+                    |
+           |+calculateRoute() |                    |
+           +------------------+                    |
+                  ^                                |
+      +--------------------+       +-----------------------+
+      | FastRoutePlanner   |       | EcoRoutePlanner       |
+      +--------------------+       +-----------------------+
+
+           +-------------------------+
+           |    NavigationSystem     |
+           +-------------------------+
+           |- planner: RoutePlanner  |
+           |- navigator: Navigation  |
+           +-------------------------+
+           |+navigate(start, end)    |
+           +-------------------------+
+
+                  +----------------------+
+                  |      Navigation      |<------------------+
+                  +----------------------+                   |
+                  |+step()               |                   |
+                  |+run()                |                   |
+                  +----------------------+                   |
+                          ^                                  |
+          +---------------------------+        +------------------------------+
+          |   RealNavigation          |        |   SimulationNavigation       |
+          +---------------------------+        +------------------------------+
+
+                          +------------------------------+
+                          | TeslaNavigationAdapter       | (Adapter)
+                          +------------------------------+
+                          |- tesla: TeslaNavigation      |
+                          |+step()                       |
+                          |+run()                        |
+                          +------------------------------+
+
+                          +------------------------------+
+                          | TeslaNavigation (külső)      |  ← nem módosítható
+                          +------------------------------+
+                          |+navigate(List<String>)       |
+                          +------------------------------+
+
+                          +-----------------------------+
+                          | Coordinate                  |
+                          +-----------------------------+
+                          |- latitude: double           |
+                          |- longitude: double          |
+                          |+toString(): String          |
+                          +-----------------------------+
+
+                          +-----------------------------+
+                          | Route                       |
+                          +-----------------------------+
+                          |- coords: List<Coordinate>   |
+                          |+getCoordinates(): List<>    |
+                          +-----------------------------+
+
+```
+
 ### 2020 3.vizsga
 Tervezési minták
 
