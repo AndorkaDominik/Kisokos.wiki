@@ -155,90 +155,26 @@ Készítsen egy `NumberStore` nevű osztályt, mely egy egész érték tárolás
 
 Adja meg a NumberStore osztály teljes C# nyelvű forráskódját és egy pár soros példaprogramot, mely létrehoz egy példányt belőle, feliratkozik az eseményére, és annak minden kiváltódásakor kiírja az addigi 0 beállítások számát. A megvalósítás során nem használhatja a .NET keretrendszer beépített eseménytípusait.
 ```cs
-using System;
-
 public class NumberStore
-{
-    private int val;
-    private int zeroSetCount = 0;
-
-    public delegate void ZeroValueSetEventHandler(int currentZeroCount);
-
-    public event ZeroValueSetEventHandler ZeroValueSet;
-
-    public int Value
     {
-        get { return val; }
-        set
-        {
-            int oldValue = val;
-            val = value;
+        public delegate void SetToZeroDelegate(int n);
+        public event SetToZeroDelegate onSetToZero;
 
-            if (val == 0)
-            {
-                if (oldValue != 0)
-                {
-                    zeroSetCount++;
-                    if (ZeroValueSet != null)
-                    {
-                        ZeroValueSet(zeroSetCount);
-                    }
+        private int setToZeroCount = 0;
+        private int val;
+        public int Val {
+            get { return val; }
+		    set 
+		    {
+			    if(value == 0 && val != 0) 
+			    {
+				    onSetToZero?.Invoke(++setToZeroCount);
                 }
-            }
-        }
+
+                val = value;
+		    }
+	    }
     }
-
-    public NumberStore()
-    {
-        val = 0;
-        zeroSetCount = 1; // Kezdeti 0 érték miatt, ha az esemény nem várt lenne a konstruktorban
-                          // Ha csak a *beállításkor* kell számolni, akkor 0 marad,
-                          // és az első 0 beállításkor lesz 1.
-                          // A feladat szerint "összesen hányszor került 0 érték beállításra",
-                          // ez impliciten az inicializációra is vonatkozhat.
-                          // De az "esemény ne váltódjon ki, ha a korábbi érték 0 volt" miatt
-                          // valószínűleg csak a property setteren keresztül történő beállításokra.
-                          // Így a konstruktorban 0-val inicializáljuk.
-    }
-}
-
-public class Program
-{
-    public static void Main(string[] args)
-    {
-        NumberStore store = new NumberStore();
-
-        store.ZeroValueSet += (count) =>
-        {
-            Console.WriteLine($"A nulla érték beállítása megtörtént. Eddigi 0 beállítások száma: {count}");
-        };
-
-        Console.WriteLine($"Kezdeti érték: {store.Value}");
-
-        store.Value = 10;
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 0; // Esemény kiváltva, count: 1
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 5;
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 0; // Esemény kiváltva, count: 2
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 0; // Nem váltódik ki esemény, mert az előző is 0 volt
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 100;
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        store.Value = 0; // Esemény kiváltva, count: 3
-        Console.WriteLine($"Érték beállítva: {store.Value}");
-
-        Console.ReadKey();
-    }
-}
 ```
 
 
@@ -433,112 +369,71 @@ Gondoskodjon valamennyi szükséges esemény kódból történő beregisztrálá
 Gondoskodjon a felhasznált Timer objektum kódból történő létrehozásáról és felparaméterezéséről. Vagyis azt nem feltételezheti, hogy a Visual Studio felületén drag&droppal behúzásra kerül.
 A megoldását egy .cs kiterjesztésű mellékletben adja be.
 ```cs
-using System;
-using System.Drawing;
-using System.Windows.Forms;
-
-public class Form1 : Form
-{
-    private const int SquareSize = 100;
-    private const int LineWidth = 2;
-    private const int FixedSquareX = 100; // A feladat szerint a négyzet az 100, 100 koordinátán
-    private const int FixedSquareY = 100; // jelenjen meg indulás után
-    private const int TextDisplayX = 100;
-    private const int TextDisplayY = 100;
-
-    private Rectangle squareRect;
-    private DateTime squareDisplayTime;
-    private Timer initialDisplayTimer;
-    private bool measurementActive = false;
-    private TimeSpan elapsedTime;
-    private Random random = new Random();
-
-    public Form1()
+partial class Form2 : Form
     {
-        this.Text = "Időmérő alkalmazás";
-        this.Size = new Size(800, 600);
-        this.DoubleBuffered = true;
+        private bool showRect = false;
+        private bool rectDrawn = false;
+        private bool reacted = false;
+        private DateTime rectShownAt;
+        private DateTime reactedAt;
 
-        this.Paint += Form1_Paint;
-        this.KeyDown += Form1_KeyDown;
-        this.MouseDown += Form1_MouseDown;
-
-        initialDisplayTimer = new Timer();
-        initialDisplayTimer.Tick += InitialDisplayTimer_Tick;
-        initialDisplayTimer.Stop();
-
-        StartInitialDisplayTimer();
-    }
-
-    private void StartInitialDisplayTimer()
-    {
-        int randomInterval = random.Next(0, 7001); // 0-7 másodperc között, milliszekundumban
-        initialDisplayTimer.Interval = randomInterval;
-        initialDisplayTimer.Start();
-    }
-
-    private void InitialDisplayTimer_Tick(object sender, EventArgs e)
-    {
-        initialDisplayTimer.Stop();
-        squareRect = new Rectangle(FixedSquareX, FixedSquareY, SquareSize, SquareSize);
-        squareDisplayTime = DateTime.Now;
-        measurementActive = true;
-        this.Invalidate();
-    }
-
-    private void Form1_Paint(object sender, PaintEventArgs e)
-    {
-        Graphics g = e.Graphics;
-
-        if (squareRect != Rectangle.Empty)
+        public Form2()
         {
-            using (Pen bluePen = new Pen(Color.Blue, LineWidth))
+            KeyDown += keyInteractionHandler;
+            MouseDown += mouseInteractionHandler;
+            System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+            t.Interval = new Random().Next(7000);
+            t.Tick += showRectFn;
+            t.Start();
+
+            InitializeComponent();
+        }
+
+        private void showRectFn(object? sender, EventArgs e)
+        {
+            if (showRect) return;
+            showRect = true;
+            Invalidate();
+        }
+
+        private void keyInteractionHandler(object? sender, KeyEventArgs e)
+        {
+            if (!rectDrawn || reacted || e.KeyCode != Keys.X) return;
+            reacted = true;
+            reactedAt = DateTime.Now;
+            Invalidate();
+        }
+
+        private void mouseInteractionHandler(object? sender, MouseEventArgs e)
+        {
+            if (!rectDrawn || reacted) return;
+            reacted = true;
+            reactedAt = DateTime.Now;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (!showRect) return;
+
+            Pen p = new Pen(Color.Red);
+            p.Width = 2;
+            e.Graphics.DrawRectangle(p, 200, 200, 100, 100);
+
+            if (!rectDrawn)
             {
-                g.DrawRectangle(bluePen, squareRect);
+                rectDrawn = true;
+                rectShownAt = DateTime.Now;
+            }
+
+            if (reacted)
+            {
+                String str = (reactedAt - rectShownAt).ToString();
+                SolidBrush b = new SolidBrush(Color.Black);
+                e.Graphics.DrawString(str, Font, b, 100, 100);
             }
         }
-
-        if (!measurementActive && elapsedTime != TimeSpan.Zero)
-        {
-            string timeText = $"Eltelt idő: {elapsedTime.TotalSeconds:F2} másodperc";
-            g.DrawString(timeText, SystemFonts.DefaultFont, Brushes.Black, TextDisplayX, TextDisplayY + SquareSize + 10);
-        }
     }
-
-    private void Form1_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (measurementActive && (e.KeyCode == Keys.X))
-        {
-            RecordTimeAndDisplay();
-        }
-    }
-
-    private void Form1_MouseDown(object sender, MouseEventArgs e)
-    {
-        if (measurementActive)
-        {
-            RecordTimeAndDisplay();
-        }
-    }
-
-    private void RecordTimeAndDisplay()
-    {
-        if (measurementActive)
-        {
-            elapsedTime = DateTime.Now - squareDisplayTime;
-            measurementActive = false;
-            this.Invalidate(new Rectangle(TextDisplayX, TextDisplayY + SquareSize, 300, 50)); // Csak a szöveg területét érvénytelenítjük
-        }
-    }
-
-    [STAThread]
-    static void Main()
-    {
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new Form1());
-    }
-}
 ```
 
 
@@ -673,64 +568,70 @@ Segítség: Véletlen egész számok generálásához egy Random osztálybeli ob
 
 A megoldását egy .cs kiterjesztésű mellékletben adja be.
 ```cs
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Collections.Concurrent;
-
-public class Program
-{
-    private static ConcurrentBag<int> numbers = new ConcurrentBag<int>();
-    private static long totalSquareSum = 0;
-    private static CountdownEvent readySignal = new CountdownEvent(2);
-    private static int activeWorkers = 0;
-
-    public static void Main(string[] args)
+public class q3
     {
-        Random random = new Random();
-        for (int i = 0; i < 500; i++)
+        private object syncObject = new object();
+        private List<int> list = new List<int>();
+        private int commonValue = 0;
+        private ManualResetEvent onWorker1Ready = new ManualResetEvent(false);
+        private ManualResetEvent onWorker2Ready = new ManualResetEvent(false);
+        public q3()
         {
-            numbers.Add(random.Next(9)); // 0..8 közötti számok
+            Random r = new Random();
+            for (int i = 0; i < 500; i++)
+            {
+                list.Add(r.Next(8));
+            }
+            Thread t1 = new Thread(worker1Thread);
+            Thread t2 = new Thread(worker2Thread);
+
+            t1.Start();
+            t2.Start();
+
+            onWorker1Ready.WaitOne();
+            onWorker2Ready.WaitOne();
+
+            Console.WriteLine("Mindenki felkészült");
+
+            t1.Join();
+            t2.Join();
+
+            Console.WriteLine($"Átlag: {((double)commonValue) / 50}");
         }
 
-        Thread worker1 = new Thread(WorkerTask);
-        Thread worker2 = new Thread(WorkerTask);
-
-        Interlocked.Increment(ref activeWorkers);
-        Interlocked.Increment(ref activeWorkers);
-
-        worker1.Start();
-        worker2.Start();
-
-        Console.WriteLine("Felkészültem");
-
-        readySignal.Wait();
-
-        Console.WriteLine("Mindenki kész");
-
-        worker1.Join();
-        worker2.Join();
-
-        Console.WriteLine($"Végső négyzetösszeg: {Interlocked.Read(ref totalSquareSum)}");
-    }
-
-    private static void WorkerTask()
-    {
-        long workerSquareSum = 0;
-        int value;
-
-        readySignal.Signal();
-        
-        while (numbers.TryTake(out value))
+        private void worker1Thread()
         {
-            workerSquareSum += (long)value * value;
-        }
+            Console.WriteLine("Felkészültem");
+            onWorker1Ready.Set();
 
-        Interlocked.Add(ref totalSquareSum, workerSquareSum);
-        Interlocked.Decrement(ref activeWorkers);
+            while (true)
+            {
+                lock (syncObject)
+                {
+                    if (list.Count == 0) break;
+                    int last = list[list.Count - 1];
+                    list.RemoveAt(list.Count - 1);
+                    commonValue += last * last;
+                }
+            }
+        }
+        private void worker2Thread()
+        {
+            Console.WriteLine("Felkészültem");
+            onWorker2Ready.Set();
+
+            while (true) 
+            {
+                lock (syncObject)
+                {
+                    if (list.Count == 0) break;
+                    int last = list[list.Count - 1];
+                    list.RemoveAt(list.Count - 1);
+                    commonValue += last;
+                }
+            }
+        }
     }
-}
 ```
 
 ## Tervezési minták
