@@ -406,9 +406,165 @@ public class Form1 : Form
 ```
 
 ## Eseményvezérelt
-### 2020 1. Vizsga
-
 ### 2020 2. Vizsga
+Eseményvezérelt programozás és grafikus megjelenítés
+
+Írjon az alábbi követelményeknek megfelelő C# nyelvű Windows Forms alapú alkalmazást!
+
+Az alkalmazás a 300, 300 koordinátán jelenítsen meg egy zöld színű kitöltött 50 pixel oldalhosszúságú négyzetet. A négyzetet a kurzorbillentyűkkel lehessen az négy irányba léptetni: a jobbra nyíl 50 pixellel jobbra lépteti a négyzetet, a balra nyíl balra, stb. A léptetés nem azonnal, hanem fokozatos: a négyzet 1 másodperc alatt fokozatosan, állandó sebességgel mozogjon át az új helyére egy lépés során. Ha a felhasználó a léptetés közben nyom meg egy kurzorbillentyűt, azt hagyja figyelmen kívül. A léptetés mind a négy irányba valósítsa meg. Tíz lépés után a négyzet színe változzon meg pirosra.
+
+Az alkalmazás a 100, 100 koordinátán jelenítse meg az aktuális egérkoordinátákat.
+
+Segítség
+
+A kurzorbillentyűk virtuális billentyűkódjai: Keys.Up, Keys.Down, Keys.Left, Keys.Right
+Az egér mozgatásakor MouseMove esemény váltódik ki, mely rendelkezik egy MouseEventArgs paraméterrel. MouseEventArgs paraméter az X és Y tulajdonságokban tartalmazza az egér aktuális koordinátáit.
+A feladatban esetlegesen szereplő intervallum(ok) esetében szabadon választ hat inkluzív és exkluzív megközelítést.
+Megkötések
+
+Csak a megoldáshoz szorosan hozzátartozó kódrészeket adja meg.
+Csak időzítő alapú megoldás fogadható el.
+Gondoskodjon valamennyi szükséges esemény kódból történő beregisztrálásáról, a felhasznált Timer objektum kódból történő létrehozásáról és felparaméterezéséről (vagyis azt nem feltételezheti, hogy a Visual Studio felületén drag&droppal behúzásra kerül).
+A megoldását egy .cs kiterjesztésű mellékletben adja be.
+```cs
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+public class Form1 : Form
+{
+    private const int SquareSize = 50;
+    private const int StepDistance = 50;
+    private const int AnimationDurationMs = 1000;
+    private const int AnimationIntervalMs = 10;
+    private const int StepsToRed = 10;
+
+    private Rectangle squareRect;
+    private Brush squareColor = Brushes.Green;
+    private int stepCount = 0;
+
+    private Timer animationTimer;
+    private Point targetLocation;
+    private Point startLocation;
+    private int animationStepsRemaining;
+    private int totalAnimationSteps;
+    private bool isAnimating = false;
+
+    public Form1()
+    {
+        this.Text = "Négyzet mozgató és egérkövető";
+        this.Size = new Size(800, 600);
+        this.DoubleBuffered = true;
+        this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        this.UpdateStyles();
+
+        squareRect = new Rectangle(300, 300, SquareSize, SquareSize);
+
+        this.Paint += Form1_Paint;
+        this.KeyDown += Form1_KeyDown;
+        this.MouseMove += Form1_MouseMove;
+
+        animationTimer = new Timer();
+        animationTimer.Interval = AnimationIntervalMs;
+        animationTimer.Tick += AnimationTimer_Tick;
+        animationTimer.Stop();
+    }
+
+    private void Form1_Paint(object sender, PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.FillRectangle(squareColor, squareRect);
+
+        string mouseCoordsText = $"Egér koordináták: X={Cursor.Position.X - this.Location.X - 8}, Y={Cursor.Position.Y - this.Location.Y - 30}";
+        g.DrawString(mouseCoordsText, SystemFonts.DefaultFont, Brushes.Black, 100, 100);
+    }
+
+    private void Form1_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (isAnimating) return;
+
+        Point newTargetLocation = squareRect.Location;
+        bool keyHandled = true;
+
+        switch (e.KeyCode)
+        {
+            case Keys.Up:
+                newTargetLocation.Y -= StepDistance;
+                break;
+            case Keys.Down:
+                newTargetLocation.Y += StepDistance;
+                break;
+            case Keys.Left:
+                newTargetLocation.X -= StepDistance;
+                break;
+            case Keys.Right:
+                newTargetLocation.X += StepDistance;
+                break;
+            default:
+                keyHandled = false;
+                break;
+        }
+
+        if (keyHandled)
+        {
+            StartAnimation(newTargetLocation);
+        }
+    }
+
+    private void Form1_MouseMove(object sender, MouseEventArgs e)
+    {
+        this.Invalidate(new Rectangle(100, 100, 200, 20));
+    }
+
+    private void StartAnimation(Point newTarget)
+    {
+        startLocation = squareRect.Location;
+        targetLocation = newTarget;
+        totalAnimationSteps = AnimationDurationMs / AnimationIntervalMs;
+        animationStepsRemaining = totalAnimationSteps;
+        isAnimating = true;
+        animationTimer.Start();
+    }
+
+    private void AnimationTimer_Tick(object sender, EventArgs e)
+    {
+        if (animationStepsRemaining > 0)
+        {
+            double progress = (double)(totalAnimationSteps - animationStepsRemaining) / totalAnimationSteps;
+
+            int currentX = (int)(startLocation.X + (targetLocation.X - startLocation.X) * progress);
+            int currentY = (int)(startLocation.Y + (targetLocation.Y - startLocation.Y) * progress);
+
+            squareRect.Location = new Point(currentX, currentY);
+            this.Invalidate(squareRect);
+            animationStepsRemaining--;
+        }
+        else
+        {
+            animationTimer.Stop();
+            squareRect.Location = targetLocation;
+            isAnimating = false;
+            this.Invalidate(squareRect);
+
+            stepCount++;
+            if (stepCount >= StepsToRed)
+            {
+                squareColor = Brushes.Red;
+                this.Invalidate(squareRect);
+            }
+        }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new Form1());
+    }
+}
+```
+
 
 ### 2020 3. Vizsga
 Eseményvezérelt programozás és grafikus megjelenítés
