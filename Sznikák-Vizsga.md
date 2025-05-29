@@ -37,7 +37,6 @@ public class Aggregate
 
     public int Sum
     {
-        get { return sum; }
         set
         {
             if (value > 6000)
@@ -95,66 +94,7 @@ public class Program
         {
             Console.WriteLine($"Esemény kiváltva! Az összeg páros. IncludeValue hívások száma eddig: {callCount}");
         };
-
-        Console.WriteLine("\n--- 1. példa: Normál hozzáadás, esemény kiváltása ---");
-        try
-        {
-            Console.WriteLine($"Kezdeti összeg: {agg.Sum}");
-            agg.IncludeValue(10);
-            Console.WriteLine($"Jelenlegi összeg: {agg.Sum}");
-            agg.IncludeValue(5);
-            Console.WriteLine($"Jelenlegi összeg: {agg.Sum}");
-            agg.IncludeValue(5);
-            Console.WriteLine($"Jelenlegi összeg: {agg.Sum}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Váratlan kivétel: {ex.Message}");
-        }
-
-
-        Console.WriteLine("\n--- 2. példa: Kivétel kezelése a 6000-es korlát miatt ---");
-        try
-        {
-            agg.Sum = 5990;
-            Console.WriteLine($"Jelenlegi összeg: {agg.Sum}");
-            agg.IncludeValue(50);
-            Console.WriteLine($"Jelenlegi összeg (nem változott): {agg.Sum}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Váratlan kivétel: {ex.Message}");
-        }
-
-        Console.WriteLine("\n--- 3. példa: Sum property közvetlen beállítása kivétellel ---");
-        try
-        {
-            Console.WriteLine($"Kezdeti összeg: {agg.Sum}");
-            agg.Sum = 6001;
-        }
-        catch (ArgumentOutOfRangeException ex)
-        {
-            Console.WriteLine($"Kivétel történt a Sum property beállításánál: {ex.Message}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Váratlan kivétel: {ex.Message}");
-        }
-
-        Console.WriteLine("\n--- 4. példa: Több IncludeValue hívás ---");
-        Aggregate agg2 = new Aggregate();
-        agg2.IsEven += (callCount) =>
-        {
-            Console.WriteLine($"AGG2 esemény kiváltva! Az összeg páros. IncludeValue hívások száma eddig: {callCount}");
-        };
-        agg2.IncludeValue(1);
-        agg2.IncludeValue(1);
-        agg2.IncludeValue(1);
-        agg2.IncludeValue(1);
-        agg2.IncludeValue(1);
-        agg2.IncludeValue(1);
-
-        Console.ReadKey();
+ 
     }
 }
 ```
