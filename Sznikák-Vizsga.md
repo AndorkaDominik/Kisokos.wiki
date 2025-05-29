@@ -163,8 +163,6 @@ public class Program
         kitten.Feed();
        
         kitten.Stroke(); // Boldogság 4+3=7 (nincs dorombolás)
-        
-        Console.ReadKey();
     }
 }
 ```
