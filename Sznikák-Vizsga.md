@@ -950,6 +950,7 @@ A cégnél szeretnénk használni az előző két opción túl a Tesla navigáci
 
 A Bytonnak kiemelten fontos, hogy a tervezett szoftver minél könnyebben kiterjeszthető legyen!
 
+**`Startegy Adapter Factory method`**
 ```
            +------------------+
            |  RoutePlanner    |<-------------------+
