@@ -546,6 +546,89 @@ partial class Form2 : Form
 
 
 ## Szálkezelés
+## 2025 zh
+Készítsen az alábbiaknak megfelelő C# nyelvű konzul alkalmazást.
+
+Az alkalmazás fő szála (ez maga a Main függvényt hívó szál) először indítson el egy Generatort, egy Monitor alkalmazást.
+
+A Generator szál az indulását követően végtelen ciklusban dolgozik. Minden ciklusiterációban generál egy véletlen számot 0 és 50 között, ezt egy közös változóban "átadja" a fő szál számára, majd vár fél másodpercet.
+
+A fő szál a két munkaszál indítását követően egy ciklusban dolgozik. Minden iterációban bevárja, hogy a Generator szál adatot küldjön neki a közös változóban (a várakozásnál hatékony megoldásra törekedjen, kerülje az aktív, valamint a felesleges várakozást), és a kapott adatot a "Data arrived: " sztringhez fűzve kiírja a kimenetre. A fő szál 8 adat fogadását és kiírását követően fejezze be a futását. Azzal a valószínűtlön esettel nem kell foglalkoznia, amikor fő szál esetleg nem áll még készen az adat fogadására, amikor a Generator adatot küld neki.
+
+A Monitor szál feladata a Generator szál által generált adatok ellenőrzése. Ezt egy végtelen ciklusban teszi. Minden iterációban vár 0 és 3 másodperc között véletlenszerű ideig, majd végrehajtja az ellenőrzést, mely két lépésből áll:
+
+1.  Kiírja az "Analyzing value" szöveget, hozzáfűzve a Generator által generált utolsó számot (ami a közös változóban van)
+2.  Vár 10 ezredmásodpercet
+
+Lényeges, hogy amíg az ellenőrzés tart (fenti két lépés), addig a Generator nem generálhat új számot a közös változóba ("megzavarhatná" a monitort).
+
+Lényeges, hogy amikor a fő szál befejezi a futását, az alkalmazás a lehető leghamarabb fejezze be a futását (ezt a lehető legegyszerűbb technikával oldja meg).
+
+A feladatban szereplő intervallumok esetében szabadon választhat inkluzív és exkluzív megközelítést.
+
+Segítség: Véletlen számok generálásához a Random.Shared.Next(maximum_érték) művelet használható.
+
+```cs
+using System;
+using System.Threading;
+
+class Program
+{
+    static int sharedValue;
+    static readonly object lockObject = new object();
+    static bool running = true;
+
+    static void Main()
+    {
+        Thread generatorThread = new Thread(Generator);
+        Thread monitorThread = new Thread(Monitor);
+        
+        generatorThread.Start();
+        monitorThread.Start();
+
+        for (int i = 0; i < 8; i++)
+        {
+            int value;
+            lock (lockObject)
+            {
+                Monitor.Wait(lockObject);
+                value = sharedValue;
+            }
+            Console.WriteLine($"Data arrived: {value}");
+        }
+
+        running = false;
+    }
+
+    static void Generator()
+    {
+        while (running)
+        {
+            lock (lockObject)
+            {
+                sharedValue = Random.Shared.Next(0, 51);
+                Monitor.Pulse(lockObject);
+            }
+            Thread.Sleep(500);
+        }
+    }
+
+    static void Monitor()
+    {
+        while (running)
+        {
+            Thread.Sleep(Random.Shared.Next(0, 3001));
+            
+            lock (lockObject)
+            {
+                Console.WriteLine($"Analyzing value {sharedValue}");
+                Thread.Sleep(10);
+            }
+        }
+    }
+}
+```
+
 ### 2022
 3. Szálkezelés - Írjon az alábbiaknak megfelelő C# nyelvű konzol alkalmazást. (20p)
 
