@@ -1006,9 +1006,6 @@ Egy fájlkezelő alkalmazás megvalósítását prototípusát tervezzük. Az al
 
 A fájlkezelő alkalmazásban lehetőség van adott könyvtár/fájl felvételére vagy eltávolítására. Ezek a műveletek a könyvtárhoz kerülnek bevezetésre. Az egyes könyvtárak változásairól (amikor fájlt vagy alkönyvtárat vesznek fel bele, vagy törölnek belőle) a fájlkezelő alkalmazás felületénél jelenítenek meg információt a felhasználó számára. Jelenleg két szekrényből álló, melyek folyamatosan értesülnek egy könyvtár változásairól egy hierarchikus nézetet és egy statisztikai nézetet. A hierarchikus nézet a könyvtárban lévő fájlok és könyvtárak nevét jeleníti meg, a statisztikai nézet pedig a könyvtár tartalmának méretét mutatja. Nem használhat C# eseményeket a megvalósítás során! Ügyeljen arra, hogy minél egységesebb legyen az új típusú nézeteket az alkalmazásba!
 ![image](https://github.com/user-attachments/assets/544844df-94c7-460c-958b-e577a49546bd)
-## **Tervezési minták részletes magyarázata**
-
----
 
 ### **1. Composite minta (Összetett minta)**
 #### **Szereplők:**
