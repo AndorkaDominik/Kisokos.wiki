@@ -951,67 +951,51 @@ A cégnél szeretnénk használni az előző két opción túl a Tesla navigáci
 A Bytonnak kiemelten fontos, hogy a tervezett szoftver minél könnyebben kiterjeszthető legyen!
 
 **`Startegy Adapter Factory method`**
-```
-           +------------------+
-           |  RoutePlanner    |<-------------------+
-           +------------------+                    |
-           |+calculateRoute() |                    |
-           +------------------+                    |
-                  ^                                |
-      +--------------------+       +-----------------------+
-      | FastRoutePlanner   |       | EcoRoutePlanner       |
-      +--------------------+       +-----------------------+
+![image](https://github.com/user-attachments/assets/83721b21-688c-4316-97d0-95b742ec58ca)
 
-           +-------------------------+
-           |    NavigationSystem     |
-           +-------------------------+
-           |- planner: RoutePlanner  |
-           |- navigator: Navigation  |
-           +-------------------------+
-           |+navigate(start, end)    |
-           +-------------------------+
+### **1. Strategy Pattern (Stratégia minta)**  
+**Hol használom?**  
+- **Útvonaltervező algoritmusoknál** (`FastRoutePlanner`, `EconomicRoutePlanner`).  
+- A `NavigationSystem` nem tudja, hogy épp melyik algoritmus fut, csak a `RoutePlanner` interfészt használja.  
 
-                  +----------------------+
-                  |      Navigation      |<------------------+
-                  +----------------------+                   |
-                  |+step()               |                   |
-                  |+run()                |                   |
-                  +----------------------+                   |
-                          ^                                  |
-          +---------------------------+        +------------------------------+
-          |   RealNavigation          |        |   SimulationNavigation       |
-          +---------------------------+        +------------------------------+
+**Miért jó itt?**  
+- Ha új algoritmust (pl. `ScenicRoutePlanner`) akarunk hozzáadni, csak egy új osztályt kell írni, a rendszer többi része nem változik.  
 
-                          +------------------------------+
-                          | TeslaNavigationAdapter       | (Adapter)
-                          +------------------------------+
-                          |- tesla: TeslaNavigation      |
-                          |+step()                       |
-                          |+run()                        |
-                          +------------------------------+
+---
 
-                          +------------------------------+
-                          | TeslaNavigation (külső)      |  ← nem módosítható
-                          +------------------------------+
-                          |+navigate(List<String>)       |
-                          +------------------------------+
+### **2. Adapter Pattern (Adapter minta)**  
+**Hol használom?**  
+- **Tesla külső könyvtár integrálásánál** (`TeslaNavigationAdapter`).  
+- A Tesla `String`-ként várja az útvonalat, mi viszont `Route` objektummal dolgozunk.  
 
-                          +-----------------------------+
-                          | Coordinate                  |
-                          +-----------------------------+
-                          |- latitude: double           |
-                          |- longitude: double          |
-                          |+toString(): String          |
-                          +-----------------------------+
+**Miért jó itt?**  
+- Átalakítja a mi `Route`-unkat Tesla-formátumra, így a külső könyvtár **illeszkedik a saját rendszerünkbe** anélkül, hogy módosítanunk kellene rajta.  
 
-                          +-----------------------------+
-                          | Route                       |
-                          +-----------------------------+
-                          |- coords: List<Coordinate>   |
-                          |+getCoordinates(): List<>    |
-                          +-----------------------------+
+---
 
-```
+### **3. Factory Method Pattern (Gyártó metódus minta)**  
+**Hol használom?**  
+- **Navigációs módok és útvonaltervezők létrehozásánál** (pl. `SimulationNavigation`, `RealNavigation`, `TeslaNavigationAdapter`).  
+- Példányosítást külön metódus (vagy osztály) kezeli.  
+
+**Miért jó itt?**  
+- Ha új navigációs módot (pl. `AugmentedRealityNavigation`) adunk hozzá, csak a gyártó metódust kell bővíteni, ahol döntünk, melyik implementáció jön létre.  
+
+---
+
+### **Összefoglaló táblázat**  
+| Tervezési minta  | Felhasználás                                                          | Példa                          |  
+|------------------|-----------------------------------------------------------------------|--------------------------------|  
+| **Strategy**     | Útvonaltervezés (különböző algoritmusok)                              | `FastRoutePlanner` vs. `EconomicRoutePlanner` |  
+| **Adapter**      | Külső komponens (Tesla) illesztése                                    | `TeslaNavigationAdapter`       |  
+| **Factory Method** | Objektumok (pl. navigációs módok) dinamikus létrehozása              | `NavigationModeFactory.create("tesla")` |  
+
+**Gyakorlatban:**  
+- A `NavigationSystem` **stratégiaként** használ egy `RoutePlanner`-t.  
+- Ha Teslát akarunk, az **adapteren** keresztül kapcsolódik.  
+- A **gyártó metódus** pedig eldönti, hogy épp melyik navigációs mód (`Simulation`, `Real`, `Tesla`) indul el.  
+
+Így a rendszer **rugalmas, karbantartható, és könnyen bővíthető** új algoritmusokkal vagy külső szolgáltatásokkal. 🛠️🚗
 
 ### 2020 3.vizsga
 Tervezési minták
