@@ -1005,69 +1005,125 @@ Készítsen az alábbi specifikációhoz UML osztálydiagramot! Alkalmazza a Sin
 Egy fájlkezelő alkalmazás megvalósítását prototípusát tervezzük. Az alkalmazásnak támogatnia kell a könyvtárhierarchia memóriabeli reprezentálását: a könyvtárak tartalmazhatnak fájlokat és további alkönyvtárakat is. A fájlok vonatkozásában a fájl nevét és méretét kell nyilvántartani, a könyvtáraknál nevét. Az alkalmazás tervezésénél fontos szempont, hogy a név és a méret egységes formában legyen lekérdezhető a fájlokra és könyvtárakra vonatkozóan. A könyvtárak nem tárolhatnak méretet, hiszen azt mindig le kell kérdezni a frissen ki kell számolni (a könyvtárak esetében a méret a könyvtárakban és az alkönyvtárakban elhelyezkedő fájlt (valamennyi fájlt) méretének összegét adja vissza).
 
 A fájlkezelő alkalmazásban lehetőség van adott könyvtár/fájl felvételére vagy eltávolítására. Ezek a műveletek a könyvtárhoz kerülnek bevezetésre. Az egyes könyvtárak változásairól (amikor fájlt vagy alkönyvtárat vesznek fel bele, vagy törölnek belőle) a fájlkezelő alkalmazás felületénél jelenítenek meg információt a felhasználó számára. Jelenleg két szekrényből álló, melyek folyamatosan értesülnek egy könyvtár változásairól egy hierarchikus nézetet és egy statisztikai nézetet. A hierarchikus nézet a könyvtárban lévő fájlok és könyvtárak nevét jeleníti meg, a statisztikai nézet pedig a könyvtár tartalmának méretét mutatja. Nem használhat C# eseményeket a megvalósítás során! Ügyeljen arra, hogy minél egységesebb legyen az új típusú nézeteket az alkalmazásba!
+![image](https://github.com/user-attachments/assets/544844df-94c7-460c-958b-e577a49546bd)
+## **Tervezési minták részletes magyarázata**
 
-```
-1. Composite minta
-Cél: Lehetővé teszi, hogy fájlok és könyvtárak egységesen kezelhetők legyenek, mint Component objektumok.
+---
 
-Component: FileSystemElement (absztrakt osztály vagy interfész, pl. getName(), getSize())
+### **1. Composite minta (Összetett minta)**
+#### **Szereplők:**
+- **Component (Komponens):**  
+  `FileSystemElement` (absztrakt osztály)  
+  *Definiálja az egységes interfészt minden elemre (fájlokra és könyvtárakra).*
 
-Leaf: File (tárol nevet és méretet)
+- **Leaf (Levél):**  
+  `File` (konkrét fájl implementáció)  
+  *A hierarchia legkisebb elemei, nem tartalmaznak más komponenseket.*
 
-Composite: Directory (tartalmaz fájlokat vagy könyvtárakat, add(), remove())
+- **Composite (Összetett elem):**  
+  `Directory` (könyvtár)  
+  *Tartalmazhat más `FileSystemElement`-eket (fájlokat vagy alkönyvtárakat).*
 
-2. Observer minta
-Cél: A nézetek automatikus értesítése, ha egy könyvtár változik.
+#### **Alkalmazás:**
+- **Egységes kezelés:**  
+  A `FileSystemElement` biztosítja a közös műveleteket (`getName()`, `getSize()`), így a klienseknek nem kell különbséget tenniük fájl és könyvtár között.  
+  ```java
+  FileSystemElement file = new File("document.txt", 100);
+  FileSystemElement folder = new Directory("Downloads");
+  System.out.println(file.getName());  // "document.txt"
+  System.out.println(folder.getSize()); // Méret rekurzívan számolva
+  ```
 
-Subject: Directory (regisztrálja és értesíti a nézeteket)
+- **Rekurzív méretszámítás:**  
+  A `Directory` a `getSize()` metódusban végigmegy az összes gyermekén és összegzi a méreteket.  
+  ```java
+  // Pszeudokód Directory osztályban:
+  public int getSize() {
+      int totalSize = 0;
+      for (FileSystemElement child : children) {
+          totalSize += child.getSize(); // Rekurzív hívás
+      }
+      return totalSize;
+  }
+  ```
 
-Observer: View (absztrakt), HierarchyView, StatisticsView
+#### **Előnyök:**
+- Új fájl- vagy könyvtártípusok hozzáadása nem befolyásolja a meglévő kódot.  
+- A kliensek egyszerűen kezelhetik a hierarchiát anélkül, hogy ismernék a belső szerkezetet.
 
-3. Singleton minta
-Cél: Csak egyetlen példány legyen az alkalmazás fájlkezelőjéből.
+---
 
-Singleton: FileManager (kezeli a fájlrendszert, példányosítása privát konstruktorral és getInstance() metódussal)
+### **2. Observer minta (Megfigyelő minta)**
+#### **Szereplők:**
+- **Subject (Alany):**  
+  `FileSystem` (Singleton osztály)  
+  *Tartja nyilván az observer-eket és értesíti őket változásokról.*
 
-          <<abstract>>
-       +--------------------+
-       | FileSystemElement  |
-       +--------------------+
-       | +getName(): String |
-       | +getSize(): int    |
-       +--------------------+
-              ▲      ▲
-              |      |
-  +-----------+      +-------------+
-  |                            |   |
-+---------+         +----------------------+
-|  File   |         |     Directory        |
-+---------+         +----------------------+
-| - name  |         | - name               |
-| - size  |         | - children[]         |
-+---------+         | - observers[]        |
-| +getSize()        +----------------------+
-| +getName()        | +add(FileSystemElem) |
-+---------+         | +remove(elem)        |
-                    | +getSize()           |
-                    | +notifyObservers()   |
-                    +----------------------+
-                              |
-                              v
-                  <<abstract>> View
-                          /     \
-                         /       \
-                        v         v
-               HierarchyView  StatisticsView
+- **Observer (Megfigyelő):**  
+  `View` (interfész)  
+  *Definiálja az `update()` metódust, amit a nézetek implementálnak.*
 
-              Singleton:
-              +-----------------+
-              |  FileManager    |
-              +-----------------+
-              | - instance      |
-              | +getInstance()  |
-              +-----------------+
+- **ConcreteObservers (Konkrét megfigyelők):**  
+  `HierarchicalView`, `StatisticalView`  
+  *Reagálnak a változásokra (pl. frissítik a megjelenítést).*
 
-```
+#### **Alkalmazás:**
+- **Értesítés változásról:**  
+  Amikor egy könyvtárhoz új elemet adnak (`addChild()`), a `FileSystem` értesíti a nézeteket:  
+  ```java
+  // Pszeudokód Directory osztályban:
+  public void addChild(FileSystemElement element) {
+      children.add(element);
+      FileSystem.getInstance().notifyObservers(this); // "this" = a módosított könyvtár
+  }
+  ```
+
+- **Nézetek frissítése:**  
+  Minden nézet saját logika szerint jeleníti meg az adatokat:  
+  - `HierarchicalView`: Könyvtárszerkezetet mutat (fák szerkezete).  
+  - `StatisticalView`: Összméretet és statisztikákat számol.  
+
+#### **Előnyök:**
+- A nézetek függetlenek a fájlrendszer implementációjától.  
+- Új nézetek (pl. `GraphicalView`) hozzáadhatóak anélkül, hogy módosítani kellene a `FileSystem`-t.  
+
+---
+
+### **3. Singleton minta (Egyke minta)**
+#### **Szereplők:**
+- **Singleton:**  
+  `FileSystem` osztály  
+  *Csak egy példány létezhet belőle az alkalmazásban.*
+
+#### **Alkalmazás:**
+- **Példányosítás szabályozása:**  
+  A konstruktor privát, és a `getInstance()` biztosítja az egyetlen példányt:  
+  ```java
+  public class FileSystem {
+      private static FileSystem instance;
+      private FileSystem() {} // Privát konstruktor
+
+      public static FileSystem getInstance() {
+          if (instance == null) {
+              instance = new FileSystem();
+          }
+          return instance;
+      }
+  }
+  ```
+#### **Indoklás:**
+- A fájlrendszer központi kezeléséhez elengedhetetlen, hogy ne legyen több példány (pl. konzisztens adatokért).  
+- Könnyen hozzáférhető bárhonnan az alkalmazásban.  
+
+---
+
+### **Összefoglaló táblázat**
+| Tervezési minta | Feladat                                            | Kulcsosztályok                          |
+|----------------|---------------------------------------------------|----------------------------------------|
+| **Composite**  | Fájl-könyvtár hierarchia kezelése                | `FileSystemElement`, `File`, `Directory` |
+| **Observer**   | Nézetek automatikus frissítése változás esetén    | `FileSystem`, `View`, `HierarchicalView` |
+| **Singleton**  | Egyetlen fájlrendszer-példány biztosítása        | `FileSystem` (privát konstruktorral)    |
+
 
 ## Imsc
 ### 2022
