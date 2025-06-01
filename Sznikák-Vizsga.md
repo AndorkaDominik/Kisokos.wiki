@@ -546,7 +546,7 @@ partial class Form2 : Form
 
 
 ## Szálkezelés
-## 2025 zh
+### 2025 zh
 Készítsen az alábbiaknak megfelelő C# nyelvű konzul alkalmazást.
 
 Az alkalmazás fő szála (ez maga a Main függvényt hívó szál) először indítson el egy Generatort, egy Monitor alkalmazást.
@@ -648,88 +648,54 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-public class Program
+class Program
 {
-    private static Stack<int> sharedStack = new Stack<int>();
-    private static object stackLock = new object();
-    private static Random random = new Random();
-    private static int activeWorkerThreads = 0;
+    static Stack<int> sharedStack = new Stack<int>();
+    static readonly object lockObject = new object();
+    static int runningThreads = 2;
 
-    public static void Main(string[] args)
+    static void Main()
     {
-        Console.WriteLine("Main thread started. Starting worker threads...");
+        // Munkaszálak indítása
+        for (int i = 0; i < 2; i++)
+        {
+            new Thread(WorkerThread).Start();
+        }
 
-        Interlocked.Increment(ref activeWorkerThreads);
-        Thread worker1 = new Thread(WorkerThreadMethod);
-        worker1.Start();
-
-        Interlocked.Increment(ref activeWorkerThreads);
-        Thread worker2 = new Thread(WorkerThreadMethod);
-        worker2.Start();
-
+        // Fő szál adatfeldolgozása
         while (true)
         {
-            int number = -1;
-            bool popped = false;
-
-            lock (stackLock)
+            int value;
+            lock (lockObject)
             {
                 if (sharedStack.Count > 0)
                 {
-                    number = sharedStack.Pop();
-                    popped = true;
+                    value = sharedStack.Pop();
+                    Console.WriteLine(value);
                 }
-                else if (activeWorkerThreads == 0)
+                else if (runningThreads == 0)
                 {
-                    break;
+                    break; // Minden szál leállt és a stack üres
                 }
             }
-
-            if (popped)
-            {
-                Console.WriteLine($"Main thread read: {number}");
-            }
-            else
-            {
-                Thread.Sleep(10);
-            }
+            Thread.Sleep(10); // Kis várakozás a CPU terhelés csökkentésére
         }
-
-        Console.WriteLine("Main thread finished processing.");
     }
 
-    private static void WorkerThreadMethod()
+    static void WorkerThread()
     {
-        Console.WriteLine($"Worker thread {Thread.CurrentThread.ManagedThreadId} started.");
-        
+        Random rnd = new Random();
         while (true)
         {
-            int generatedNumber;
-            lock (random)
-            {
-                generatedNumber = random.Next(0, 101);
-            }
+            int number = rnd.Next(0, 101);
+            if (number == 99) break;
 
-            lock (stackLock)
+            lock (lockObject)
             {
-                sharedStack.Push(generatedNumber);
-                Monitor.Pulse(stackLock);
+                sharedStack.Push(number);
             }
-
-            if (generatedNumber == 99)
-            {
-                break;
-            }
-
-            Thread.Sleep(1);
         }
-
-        Interlocked.Decrement(ref activeWorkerThreads);
-        lock (stackLock)
-        {
-            Monitor.Pulse(stackLock);
-        }
-        Console.WriteLine($"Worker thread {Thread.CurrentThread.ManagedThreadId} finished.");
+        Interlocked.Decrement(ref runningThreads);
     }
 }
 ```
