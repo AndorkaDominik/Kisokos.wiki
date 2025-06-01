@@ -699,7 +699,6 @@ class Program
     }
 }
 ```
-### 2020 1.vizsga
 
 ### 2020 2.vizsga
 Többszálú alkalmazások
