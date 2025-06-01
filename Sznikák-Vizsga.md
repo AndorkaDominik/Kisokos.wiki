@@ -725,70 +725,76 @@ A megoldását egy .cs kiterjesztésű mellékletben adja be.
 ```cs
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 
-public class Program
+class Program
 {
-    private static List<int> numbers = new List<int>();
-    private static long totalSum = 0;
-    private static int initialCount;
-    private static object listLock = new object();
-    private static CountdownEvent readySignal = new CountdownEvent(2);
+    static List<int> numbers = new List<int>();
+    static readonly object lockObj = new object();
+    static long totalSum = 0;
+    static int initialCount = 0;
+    static ManualResetEvent readyEvent = new ManualResetEvent(false);
+    static int readyCount = 0;
 
-    public static void Main(string[] args)
+    static void Main()
     {
-        Random random = new Random();
+        // Véletlen számok generálása
+        Random rnd = new Random();
         for (int i = 0; i < 50; i++)
         {
-            numbers.Add(random.Next(51)); // 0..50 közötti számok
+            numbers.Add(rnd.Next(0, 51));
         }
         initialCount = numbers.Count;
 
-        Thread worker1 = new Thread(WorkerTask);
-        Thread worker2 = new Thread(WorkerTask);
-
+        // Munkaszálak indítása
+        Thread worker1 = new Thread(Worker);
+        Thread worker2 = new Thread(Worker);
         worker1.Start();
         worker2.Start();
 
-        Console.WriteLine("Felkészültem");
-
-        readySignal.Wait();
-
+        // Várakozás mindkét szál felkészülésére
+        readyEvent.WaitOne();
         Console.WriteLine("Mindenki felkészült");
 
+        // Várakozás a szálak befejeződésére
         worker1.Join();
         worker2.Join();
 
+        // Eredmény kiírása
         double average = (double)totalSum / initialCount;
-        Console.WriteLine($"A listaelemek átlaga: {average:F2}");
+        Console.WriteLine($"Átlag: {average}");
     }
 
-    private static void WorkerTask()
+    static void Worker()
     {
-        long workerLocalSum = 0;
-        int value;
-
-        readySignal.Signal();
+        Console.WriteLine("Felkészültem");
+        
+        lock (lockObj)
+        {
+            readyCount++;
+            if (readyCount == 2)
+            {
+                readyEvent.Set();
+            }
+        }
 
         while (true)
         {
-            lock (listLock)
+            int last;
+            lock (lockObj)
             {
-                if (numbers.Count > 0)
-                {
-                    value = numbers[numbers.Count - 1];
-                    numbers.RemoveAt(numbers.Count - 1);
-                }
-                else
-                {
+                if (numbers.Count == 0)
                     break;
-                }
+                
+                last = numbers[numbers.Count - 1];
+                numbers.RemoveAt(numbers.Count - 1);
             }
-            workerLocalSum += value;
-        }
 
-        Interlocked.Add(ref totalSum, workerLocalSum);
+            lock (lockObj)
+            {
+                totalSum += last;
+            }
+        }
     }
 }
 ```
