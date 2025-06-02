@@ -574,55 +574,65 @@ using System.Threading;
 
 class Program
 {
-    static int sharedValue;
-    static readonly object lockObject = new object();
-    static bool running = true;
+    // Közös változók
+    private static int sharedData;
+    private static bool shouldStop = false;
+    private static readonly object lockObject = new object();
+    private static ManualResetEvent dataReadyEvent = new ManualResetEvent(false);
 
-    static void Main()
+    static void Main(string[] args)
     {
+        // Szálak indítása
         Thread generatorThread = new Thread(Generator);
         Thread monitorThread = new Thread(Monitor);
-        
+
         generatorThread.Start();
         monitorThread.Start();
 
+        // Főszál dolgozik
         for (int i = 0; i < 8; i++)
         {
-            int value;
+            // Várakozás az új adatra
+            dataReadyEvent.WaitOne();
+            
             lock (lockObject)
             {
-                Monitor.Wait(lockObject);
-                value = sharedValue;
+                Console.WriteLine($"Data arrived: {sharedData}");
+                dataReadyEvent.Reset();
             }
-            Console.WriteLine($"Data arrived: {value}");
         }
 
-        running = false;
+        // Alkalmazás leállítása
+        shouldStop = true;
+        generatorThread.Join();
+        monitorThread.Join();
     }
 
     static void Generator()
     {
-        while (running)
+        while (!shouldStop)
         {
             lock (lockObject)
             {
-                sharedValue = Random.Shared.Next(0, 51);
-                Monitor.Pulse(lockObject);
+                sharedData = Random.Shared.Next(0, 51); // 0-50 közötti véletlen szám
+                dataReadyEvent.Set();
             }
-            Thread.Sleep(500);
+
+            Thread.Sleep(500); // Fél másodperc várakozás
         }
     }
 
     static void Monitor()
     {
-        while (running)
+        while (!shouldStop)
         {
+            // Véletlenszerű várakozás 0-3 másodperc között
             Thread.Sleep(Random.Shared.Next(0, 3001));
-            
+
             lock (lockObject)
             {
-                Console.WriteLine($"Analyzing value {sharedValue}");
-                Thread.Sleep(10);
+                Console.WriteLine($"Analyzing value: {sharedData}");
+                Thread.Sleep(10); // 10 ms várakozás
             }
         }
     }
